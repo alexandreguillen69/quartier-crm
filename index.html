@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Quartier CRM</title>
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#eef1ef;--panel:#fff;--panel-2:#f5f7f6;--fg:#15201c;--muted:#5b6a64;--line:#dce3df;--accent:#2f54c9;--accent-soft:#e7ecfb;
+--ok:#17803d;--ok-soft:#e3f4e8;--warn:#a86a10;--warn-soft:#fbf0dc;--sold:#6b7280;--sold-soft:#eceef1;--danger:#b42318;
+--display:"Sora",system-ui,sans-serif;--body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1413;--panel:#171d1c;--panel-2:#1e2524;--fg:#e7eeeb;--muted:#97a6a0;--line:#2b3432;--accent:#8aa2ff;--accent-soft:#232c4d;
+--ok:#5fcf86;--ok-soft:#173523;--warn:#e7b25a;--warn-soft:#3a2c12;--sold:#a3aab5;--sold-soft:#262a30;--danger:#ff8a80;color-scheme:dark}}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--fg);font:14px/1.45 var(--body)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+#map{position:fixed;inset:0}
+.top{position:fixed;z-index:5;top:calc(10px + env(safe-area-inset-top,0px));left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));display:flex;gap:8px;align-items:center;flex-wrap:wrap;pointer-events:none}
+.top>*{pointer-events:auto}
+.brand{background:var(--panel);border-radius:12px;padding:8px 12px;font-family:var(--display);font-weight:600;box-shadow:0 4px 16px rgba(0,0,0,.18);display:flex;align-items:center;gap:8px}
+.brand i{width:24px;height:24px;border-radius:7px;background:var(--accent);display:grid;place-items:center}
+.search{flex:1;min-width:200px;max-width:420px;position:relative}
+.search input{width:100%;border:0;border-radius:12px;padding:11px 14px;background:var(--panel);box-shadow:0 4px 16px rgba(0,0,0,.18)}
+.sugg{position:absolute;top:calc(100% + 6px);left:0;right:0;background:var(--panel);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.2);overflow:hidden}
+.sugg button{display:block;width:100%;text-align:left;border:0;background:none;padding:10px 14px;border-bottom:1px solid var(--line)}
+.sugg button:hover{background:var(--panel-2)}
+.pill{border:0;border-radius:12px;padding:10px 14px;background:var(--panel);box-shadow:0 4px 16px rgba(0,0,0,.18);font-weight:600;display:flex;align-items:center;gap:6px}
+.pill.pri{background:var(--accent);color:#fff}
+.pill.on{outline:3px solid #fff;background:#d4442a;color:#fff}
+.banner{position:fixed;z-index:5;left:50%;transform:translateX(-50%);top:calc(64px + env(safe-area-inset-top,0px));background:#15201cdd;color:#fff;padding:8px 14px;border-radius:999px;font-size:13px;max-width:92%;text-align:center}
+.count{position:fixed;z-index:5;left:max(10px,env(safe-area-inset-left,0px));bottom:calc(30px + env(safe-area-inset-bottom,0px));background:var(--panel);border-radius:12px;padding:8px 12px;box-shadow:0 4px 16px rgba(0,0,0,.18);font-size:13px;display:flex;gap:14px;flex-wrap:wrap;max-width:calc(100% - 20px)}
+.count b{font-family:var(--display)}
+.mk{display:flex;flex-direction:column;align-items:center;cursor:pointer}
+.mk .lab{background:var(--panel);color:var(--fg);border-radius:999px;padding:5px 11px 5px 8px;font-family:var(--display);font-weight:600;font-size:13px;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.35);display:flex;align-items:center;gap:6px;border:2px solid transparent}
+.mk .lab i{width:9px;height:9px;border-radius:50%;background:var(--c)}
+.mk .stem{width:2px;height:26px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.mk .dot{width:12px;height:12px;border-radius:50%;background:#fff;border:3px solid var(--c);box-shadow:0 0 0 0 rgba(255,255,255,.7)}
+.mk.sel .lab{background:var(--accent);color:#fff;border-color:#fff}.mk.sel .lab i{background:#fff}
+.mk.sel .dot{animation:pulse 1.6s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.8)}100%{box-shadow:0 0 0 18px rgba(255,255,255,0)}}
+.sheet{position:fixed;z-index:6;top:calc(66px + env(safe-area-inset-top,0px));right:max(10px,env(safe-area-inset-right,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));width:min(420px,calc(100% - 20px));background:var(--panel);border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.35);display:flex;flex-direction:column;overflow:hidden;transform:translateX(30px);opacity:0;pointer-events:none;transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .3s}
+.sheet.open{transform:none;opacity:1;pointer-events:auto}
+.scroll{overflow:auto;flex:1;min-height:0}
+.gal{position:relative;background:var(--panel-2)}
+.slides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.slides::-webkit-scrollbar{display:none}
+.slides figure{flex:0 0 100%;margin:0;scroll-snap-align:start;aspect-ratio:16/10;max-width:100%}
+.slides img{width:100%;height:100%;object-fit:cover;display:block}
+.nophoto{aspect-ratio:16/10;display:grid;place-items:center;color:var(--muted);font-size:13px;text-align:center;padding:20px}
+.gnav{position:absolute;top:50%;transform:translateY(-50%);width:32px;height:32px;border-radius:50%;border:0;background:rgba(255,255,255,.9);color:#15201c}
+.gnav.l{left:8px}.gnav.r{right:8px}
+.x{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#15201c;font-size:18px;z-index:2}
+.sec{padding:16px 18px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+.sec h5{margin:0;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.tags{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.tag{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px}
+.t-vente{background:var(--ok-soft);color:var(--ok)}.t-compromis{background:var(--warn-soft);color:var(--warn)}.t-vendu{background:var(--sold-soft);color:var(--sold)}
+.t-excl{background:var(--accent-soft);color:var(--accent)}.t-simple{background:var(--panel-2);color:var(--muted);border:1px solid var(--line)}
+.ttl{font-family:var(--display);font-size:19px;margin:0}
+.muted{color:var(--muted);font-size:13px;margin:0}
+.price b{font-family:var(--display);font-size:28px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.cell{background:var(--panel-2);border-radius:10px;padding:8px 10px;min-width:0}
+.cell span{display:block;font-size:11px;color:var(--muted)}.cell b{font-variant-numeric:tabular-nums}
+.kv{display:grid;grid-template-columns:1fr auto;gap:6px 12px}.kv span{color:var(--muted)}.kv b{text-align:right}
+.dpe{display:flex;gap:3px;align-items:flex-end}.dpe span{flex:1;height:20px;border-radius:4px;display:grid;place-items:center;font-size:11px;font-weight:700;color:#fff;opacity:.3}
+.dpe span.on{height:30px;opacity:1;box-shadow:0 0 0 2px var(--fg)}
+.visit{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:8px 0;border-top:1px dashed var(--line)}
+.visit p{grid-column:1/-1;margin:0;font-size:12.5px;color:var(--muted)}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 18px;border-top:1px solid var(--line)}
+.btn{border-radius:10px;padding:10px 12px;border:1px solid var(--line);background:var(--panel-2);font-weight:600;font-size:13px;text-align:center;text-decoration:none;color:var(--fg)}
+.btn.pri{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn.del{color:var(--danger)}
+form .f{display:flex;flex-direction:column;gap:4px}
+form label{font-size:12px;color:var(--muted)}
+form input,form select,form textarea{border:1px solid var(--line);background:var(--panel-2);border-radius:9px;padding:8px 10px;width:100%}
+.err{color:var(--danger);font-size:12.5px}
+.empty{position:fixed;z-index:5;left:50%;bottom:calc(80px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--panel);border-radius:14px;padding:14px 16px;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:min(380px,92%);font-size:13.5px}
+.empty b{font-family:var(--display)}
+.maplibregl-ctrl-group{border-radius:10px!important}
+@media (max-width:700px){.sheet{top:auto;max-height:80%;transform:translateY(40px)}.sheet.open{transform:none}.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}.brand span{display:none}.banner{top:auto;bottom:calc(84px + env(safe-area-inset-bottom,0px))}}
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div class="top">
+  <div class="brand"><i><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg></i><span>Quartier CRM</span></div>
+  <div class="search"><input id="q" placeholder="Rechercher une adresse ou une commune" autocomplete="off"><div class="sugg" id="sugg" hidden></div></div>
+  <button class="pill pri" id="add">+ Ajouter un bien</button>
+  <button class="pill" id="b3d">Bâtiments 3D</button>
+  <button class="pill" id="home">Vue d'ensemble</button>
+  <button class="pill" id="exp">Sauvegarder</button>
+  <label class="pill" style="cursor:pointer">Importer<input type="file" id="imp" accept="application/json" hidden></label>
+</div>
+<div class="banner" id="banner" hidden>Touchez la maison à ajouter sur la carte</div>
+<div class="count" id="count"></div>
+<div class="empty" id="empty" hidden><b>Votre portefeuille est vide</b><br>Cherchez un secteur, puis « + Ajouter un bien » et touchez la maison sur la carte. Vos biens restent enregistrés dans ce navigateur.</div>
+<section class="sheet" id="sheet"></section>
+
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script>
+const KEY='quartier-crm-biens';
+const ST={vente:['À vendre','t-vente','#17803d'],compromis:['Sous compromis','t-compromis','#c98a1c'],vendu:['Vendu','t-vendu','#7b818c']};
+const eur=n=>n||n===0?new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(n):'—';
+const fdate=s=>s?new Date(s+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'}):'—';
+const days=s=>Math.max(0,Math.round((Date.now()-new Date(s+'T12:00:00'))/864e5));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let biens=[];try{biens=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(biens))}catch(e){alert('Stockage plein : retirez des photos ou utilisez « Sauvegarder ».')}};
+
+/* ---------- Carte : photo aérienne IGN + bâtiments BD TOPO en 3D ---------- */
+const map=new maplibregl.Map({container:'map',
+  style:{version:8,
+    sources:{
+      ortho:{type:'raster',tileSize:256,maxzoom:19,attribution:'© IGN – Géoplateforme',
+        tiles:['https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ORTHOIMAGERY.ORTHOPHOTOS&STYLE=normal&TILEMATRIXSET=PM&FORMAT=image/jpeg&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}']},
+      bdtopo:{type:'vector',minzoom:15,maxzoom:16,tiles:['https://data.geopf.fr/tms/1.0.0/BDTOPO/{z}/{x}/{y}.pbf']}},
+    layers:[{id:'ortho',type:'raster',source:'ortho'},
+      {id:'bat',type:'fill-extrusion',source:'bdtopo','source-layer':'batiment',minzoom:15,
+       paint:{'fill-extrusion-color':'#efe6d6','fill-extrusion-opacity':.55,
+         'fill-extrusion-height':['coalesce',['get','hauteur'],['*',['coalesce',['get','nombre_d_etages'],1],3],3]}}]},
+  center:[5.1386,45.5006],zoom:16.4,pitch:55,bearing:-20,maxPitch:75});
+map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),'bottom-right');
+
+const markers={};let sel=null,addMode=false;
+function mkEl(b){const d=document.createElement('div');d.className='mk';d.style.setProperty('--c',ST[b.statut][2]);
+  d.innerHTML=`<div class="lab"><i></i>${b.prix?Math.round(b.prix/1000)+' k€':'Nouveau'}</div><div class="stem"></div><div class="dot"></div>`;
+  d.addEventListener('click',e=>{e.stopPropagation();openBien(b.id)});return d}
+function drawMarkers(){Object.values(markers).forEach(m=>m.remove());for(const k in markers)delete markers[k];
+  biens.forEach(b=>{markers[b.id]=new maplibregl.Marker({element:mkEl(b),anchor:'bottom'}).setLngLat([b.lng,b.lat]).addTo(map);if(b.id===sel)markers[b.id].getElement().classList.add('sel')});
+  const a=biens.filter(b=>b.statut!=='vendu');
+  document.getElementById('count').innerHTML=`<span><b>${a.length}</b> mandats actifs</span><span><b>${biens.filter(b=>b.mandat==='Exclusif'&&b.statut!=='vendu').length}</b> exclusifs</span><span><b>${biens.reduce((s,b)=>s+(b.visites||[]).length,0)}</b> visites</span>`;
+  document.getElementById('empty').hidden=biens.length>0;}
+
+/* ---------- Ajout ---------- */
+document.getElementById('add').onclick=()=>{addMode=!addMode;document.getElementById('add').classList.toggle('on',addMode);document.getElementById('banner').hidden=!addMode;map.getCanvas().style.cursor=addMode?'crosshair':''};
+map.on('click',e=>{if(!addMode)return;addMode=false;document.getElementById('add').classList.remove('on');document.getElementById('banner').hidden=true;map.getCanvas().style.cursor='';
+  editForm({id:'b'+Date.now(),lng:e.lngLat.lng,lat:e.lngLat.lat,statut:'vente',mandat:'Exclusif',signe:new Date().toISOString().slice(0,10),photos:[],visites:[]},true)});
+
+/* ---------- Fiche ---------- */
+const sheet=document.getElementById('sheet');
+const DPEC={A:'#1a9850',B:'#4cb748',C:'#b5d334',D:'#f2e52b',E:'#f6b02a',F:'#eb6a28',G:'#d7191c'};
+const GESC={A:'#a6d7f3',B:'#88b3d8',C:'#6f93c2',D:'#5876ad',E:'#465f98',F:'#384984',G:'#2a3570'};
+const scale=(v,c)=>`<div class="dpe">${'ABCDEFG'.split('').map(l=>`<span class="${l===v?'on':''}" style="background:${c[l]}">${l}</span>`).join('')}</div>`;
+function openBien(id){
+  const b=biens.find(x=>x.id===id);if(!b)return;sel=id;
+  Object.entries(markers).forEach(([k,m])=>m.getElement().classList.toggle('sel',k===id));
+  const mob=innerWidth<=700;
+  map.flyTo({center:[b.lng,b.lat],zoom:19,pitch:62,bearing:map.getBearing()+25,duration:2200,essential:true,
+    padding:mob?{bottom:innerHeight*.55,top:0,left:0,right:0}:{right:440,top:0,bottom:0,left:0}});
+  const hon=b.prix&&b.hon?Math.round(b.prix-b.prix*100/(100+ +b.hon)):null;
+  const ph=b.photos||[];
+  sheet.innerHTML=`<div class="scroll">
+   <div class="gal">${ph.length?`<div class="slides" id="slides">${ph.map(p=>`<figure><img src="${p}" alt="Photo du bien"></figure>`).join('')}</div>${ph.length>1?'<button class="gnav l" data-g="-1" aria-label="Précédente">‹</button><button class="gnav r" data-g="1" aria-label="Suivante">›</button>':''}`:'<div class="nophoto">Pas encore de photo.<br>Ajoutez-en avec « Modifier ».</div>'}
+   <button class="x" id="close" aria-label="Fermer">×</button></div>
+   <div class="sec"><div class="tags"><span class="tag ${ST[b.statut][1]}">${ST[b.statut][0]}</span><span class="tag ${b.mandat==='Exclusif'?'t-excl':'t-simple'}">Mandat ${esc(b.mandat).toLowerCase()}</span>${b.ref?`<span class="muted">Réf. ${esc(b.ref)}</span>`:''}</div>
+     <h3 class="ttl">${esc(b.type||'Bien')}${b.pieces?' · '+b.pieces+' pièces':''}${b.surf?' · '+b.surf+' m²':''}</h3><p class="muted">${esc(b.adresse||'Adresse à compléter')}</p>
+     <div class="price"><b>${eur(+b.prix)}</b> <span class="muted">honoraires inclus</span></div>
+     <div class="grid3"><div class="cell"><span>Net vendeur</span><b>${hon!==null?eur(b.prix-hon):'—'}</b></div><div class="cell"><span>Honoraires</span><b>${hon!==null?eur(hon):'—'}</b></div><div class="cell"><span>Prix au m²</span><b>${b.prix&&b.surf?eur(Math.round(b.prix/b.surf)):'—'}</b></div></div></div>
+   <div class="sec"><h5>Le bien</h5><div class="grid4">${[['Pièces',b.pieces],['Chambres',b.ch],['Habitable',b.surf&&b.surf+' m²'],['Terrain',b.terrain&&b.terrain+' m²'],['Construction',b.annee],['Chauffage',b.chauffage],['Garage',b.garage],['Taxe foncière',b.tf&&eur(+b.tf)]].map(([l,v])=>`<div class="cell"><span>${l}</span><b>${esc(v||'—')}</b></div>`).join('')}</div>
+     ${b.dpe?`<div><span class="muted">DPE</span>${scale(b.dpe,DPEC)}</div>`:''}${b.ges?`<div><span class="muted">GES</span>${scale(b.ges,GESC)}</div>`:''}</div>
+   <div class="sec"><h5>Mandat</h5><div class="kv"><span>Type</span><b>${esc(b.mandat)}</b><span>Signé le</span><b>${fdate(b.signe)}</b><span>En portefeuille depuis</span><b>${b.signe?days(b.signe)+' jours':'—'}</b></div></div>
+   <div class="sec"><h5>Visites (${(b.visites||[]).length})</h5>
+     ${(b.visites||[]).map(v=>`<div class="visit"><b>${esc(v.nom)}</b><span class="muted">${fdate(v.date)}</span><p>${esc(v.retour)}${v.note?' · '+esc(v.note):''}</p></div>`).join('')||'<p class="muted">Aucune visite enregistrée.</p>'}
+     <form id="vf" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div class="f"><label for="vd">Date</label><input type="date" id="vd" value="${new Date().toISOString().slice(0,10)}"></div><div class="f"><label for="vn">Acquéreur</label><input id="vn" placeholder="Famille Martin"></div>
+     <div class="f"><label for="vr">Retour</label><select id="vr"><option>Intéressé</option><option>Réserve</option><option>Écarté</option></select></div><div class="f"><label for="vno">Note</label><input id="vno" placeholder="Veut revenir samedi"></div>
+     <span class="err" id="verr" style="grid-column:1/-1"></span><button class="btn" style="grid-column:1/-1">Ajouter la visite</button></form></div>
+   ${b.vendeur||b.tel?`<div class="sec"><h5>Vendeur</h5><div class="kv"><span>${esc(b.vendeur||'')}</span><b style="user-select:all">${esc(b.tel||'')}</b></div></div>`:''}
+   ${b.notes?`<div class="sec"><h5>Notes</h5><p style="margin:0;white-space:pre-wrap">${esc(b.notes)}</p></div>`:''}
+   <div class="sec" style="border:0"><button class="btn del" id="del">Supprimer ce bien</button></div></div>
+   <div class="acts"><a class="btn pri" target="_blank" rel="noopener" href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${b.lat.toFixed(6)}%2C${b.lng.toFixed(6)}">Vue depuis la rue</a><button class="btn" id="edit">Modifier</button></div>`;
+  sheet.classList.add('open');
+  document.getElementById('close').onclick=closeSheet;
+  document.getElementById('edit').onclick=()=>editForm(b,false);
+  const dl=document.getElementById('del');dl.onclick=()=>{if(dl.dataset.c){biens=biens.filter(x=>x.id!==id);save();closeSheet();drawMarkers()}else{dl.dataset.c=1;dl.textContent='Confirmer la suppression'}};
+  const sl=document.getElementById('slides');sheet.querySelectorAll('.gnav').forEach(g=>g.onclick=()=>sl.scrollBy({left:+g.dataset.g*sl.clientWidth,behavior:'smooth'}));
+  document.getElementById('vf').onsubmit=e=>{e.preventDefault();const n=document.getElementById('vn').value.trim();if(!n){document.getElementById('verr').textContent='Indiquez le nom de l\'acquéreur.';return}
+    b.visites=b.visites||[];b.visites.unshift({date:document.getElementById('vd').value,nom:n,retour:document.getElementById('vr').value,note:document.getElementById('vno').value.trim()});save();drawMarkers();openBien(id)};
+}
+function closeSheet(){sel=null;sheet.classList.remove('open');Object.values(markers).forEach(m=>m.getElement().classList.remove('sel'));map.easeTo({zoom:16.4,pitch:55,duration:1400,padding:{top:0,bottom:0,left:0,right:0}})}
+
+/* ---------- Formulaire ---------- */
+const F=[['type','Type de bien','text','Maison 4 pièces'],['adresse','Adresse','text','12 rue des Lilas'],['ref','Référence mandat','text','M-2027-001'],['prix','Prix FAI (€)','number','249000'],['hon','Honoraires (%)','number','5'],
+ ['pieces','Pièces','number','4'],['ch','Chambres','number','3'],['surf','Surface habitable (m²)','number','98'],['terrain','Terrain (m²)','number','600'],['annee','Année de construction','number','2005'],
+ ['chauffage','Chauffage','text','PAC air-eau'],['garage','Garage','text','Simple'],['tf','Taxe foncière (€/an)','number','1200'],['signe','Mandat signé le','date',''],['vendeur','Vendeur','text','M. et Mme Dupont'],['tel','Téléphone vendeur','tel','06 00 00 00 00']];
+function editForm(b,isNew){
+  sheet.innerHTML=`<form class="scroll" id="ef"><div class="sec"><h3 class="ttl">${isNew?'Nouveau bien':'Modifier le bien'}</h3>
+   <div class="grid3" style="grid-template-columns:1fr 1fr">
+   <div class="f"><label for="f-statut">Statut</label><select id="f-statut">${Object.entries(ST).map(([k,v])=>`<option value="${k}" ${b.statut===k?'selected':''}>${v[0]}</option>`).join('')}</select></div>
+   <div class="f"><label for="f-mandat">Mandat</label><select id="f-mandat">${['Exclusif','Simple','Semi-exclusif'].map(m=>`<option ${b.mandat===m?'selected':''}>${m}</option>`).join('')}</select></div>
+   ${F.map(([k,l,t,ph])=>`<div class="f"><label for="f-${k}">${l}</label><input id="f-${k}" type="${t}" ${t==='number'?'step="any" min="0"':''} placeholder="${ph}" value="${esc(b[k]??'')}"></div>`).join('')}
+   <div class="f"><label for="f-dpe">DPE</label><select id="f-dpe"><option value="">—</option>${'ABCDEFG'.split('').map(l=>`<option ${b.dpe===l?'selected':''}>${l}</option>`).join('')}</select></div>
+   <div class="f"><label for="f-ges">GES</label><select id="f-ges"><option value="">—</option>${'ABCDEFG'.split('').map(l=>`<option ${b.ges===l?'selected':''}>${l}</option>`).join('')}</select></div></div>
+   <div class="f"><label for="f-notes">Notes</label><textarea id="f-notes" rows="3">${esc(b.notes||'')}</textarea></div>
+   <div class="f"><label for="f-ph">Photos (3 max)</label><input type="file" id="f-ph" accept="image/*" multiple></div>
+   <p class="muted">${(b.photos||[]).length} photo(s) enregistrée(s). En ajouter remplace les anciennes.</p>
+   <span class="err" id="ferr"></span></div></form>
+   <div class="acts"><button class="btn" id="cancel">Annuler</button><button class="btn pri" id="ok">Enregistrer</button></div>`;
+  sheet.classList.add('open');
+  document.getElementById('cancel').onclick=()=>isNew?closeSheet():openBien(b.id);
+  document.getElementById('ok').onclick=async()=>{
+    const v=id=>document.getElementById(id).value.trim();
+    if(!v('f-type')){document.getElementById('ferr').textContent='Indiquez au moins le type de bien.';return}
+    F.forEach(([k,,t])=>{const x=v('f-'+k);b[k]=t==='number'?(x===''?'':+x):x});
+    b.statut=v('f-statut');b.mandat=v('f-mandat');b.dpe=v('f-dpe');b.ges=v('f-ges');b.notes=v('f-notes');
+    const files=[...document.getElementById('f-ph').files].slice(0,3);
+    if(files.length)b.photos=await Promise.all(files.map(shrink));
+    if(isNew)biens.push(b);save();drawMarkers();openBien(b.id)};
+}
+function shrink(file){return new Promise(res=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,900/im.width),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.72))};im.src=r.result};r.readAsDataURL(file)})}
+
+/* ---------- Recherche d'adresse (Géoplateforme) ---------- */
+const q=document.getElementById('q'),sg=document.getElementById('sugg');let qt;
+q.addEventListener('input',()=>{clearTimeout(qt);const t=q.value.trim();if(t.length<3){sg.hidden=true;return}
+  qt=setTimeout(async()=>{try{const r=await fetch('https://data.geopf.fr/geocodage/search?limit=5&q='+encodeURIComponent(t));const j=await r.json();
+    sg.innerHTML=(j.features||[]).map((f,i)=>`<button data-i="${i}">${esc(f.properties.label)}</button>`).join('')||'<button disabled>Aucun résultat</button>';sg.hidden=false;
+    sg.querySelectorAll('[data-i]').forEach(bt=>bt.onclick=()=>{const c=j.features[+bt.dataset.i].geometry.coordinates;map.flyTo({center:c,zoom:17.5,pitch:55,duration:2500});sg.hidden=true;q.value=bt.textContent})}
+   catch(e){sg.innerHTML='<button disabled>Recherche indisponible : déplacez la carte à la main.</button>';sg.hidden=false}},300)});
+
+/* ---------- Divers ---------- */
+document.getElementById('b3d').onclick=()=>{const v=map.getLayoutProperty('bat','visibility')==='none';map.setLayoutProperty('bat','visibility',v?'visible':'none')};
+document.getElementById('home').onclick=()=>{if(sel)closeSheet();else if(biens.length){const bb=new maplibregl.LngLatBounds();biens.forEach(b=>bb.extend([b.lng,b.lat]));map.fitBounds(bb,{padding:120,maxZoom:17,pitch:55})}};
+document.getElementById('exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(biens)],{type:'application/json'}));a.download='quartier-crm-sauvegarde.json';a.click()};
+document.getElementById('imp').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);if(Array.isArray(d)){biens=d;save();drawMarkers()}}catch(_){}})};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&sel)closeSheet()});
+map.on('load',()=>{drawMarkers();if(biens.length)document.getElementById('home').click()});
+</script>
+</body>
+</html>
