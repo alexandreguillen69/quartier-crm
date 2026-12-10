@@ -1,0 +1,981 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Quartier CRM</title>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Quartier"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#2f54c9">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAADJElEQVR4Xu3dTW5TQRCFUYLYD4xYCaySlcCIJSGUiL8kli+Ju6uqz5ln8DpX37NaVnL3/tPXN/CUt46F5xgHxkFOOVAOcsqBcpBTDpSDnHKgHOSUA+UgpxwoBznlQDnIKQfKQU45UA5yyoFykFMOlIOccqAc5JQD5SCnHCgHOeVAOcgpx1++f/mYn+FYxvHb/TLs4xfjePDnJuzjnnH89HgN9mEcTy/jnn3cnfynJq/89X/4/G3sZ86Lzn2tXLmMkxNy6DiuX8bJr5gTx5Eu49h9HDeO/1vGmfs4axwvWcaB+zhoHC9fxmn7OGUcr7WMo/ZxxDhedxnn7GP4JdgtZvGPwVdkk8uxYBmzr8jGjmPNMma/YmaOY+UyBu9j4DjWL2PqPqaNY9cyRu5j1Dj2LmPePuaMo8Iyhu1jwj1HnVkMuwJpX46yyxhwBdJ7HJWXMeAV03gc9ZfRfR9dx9FlGa330XIcvZbRdx/9xtFxGU330WwcfZfRcR+dxtF9Ge320eMSbMYs2l2RNSjHyGW0uCKrPo6py2jxiik9jtnLqL+PuuM4YRnF91F0HOcso/I+Ko7jtGWU3Ue5cZy5jJr7qDWOk5dRcB9VLsHMouAVWYlyWMZjFc5k/zgqnEJN209m8zi2P39xe89n5zj2PnkXG09p2zg2PnM7u85qzzh2PW1fW05swzi2POcA689t6T3H+scbadnfElpXDst4LctOctE4lj3PIdac54pxrHmS0yw41ZuPY8EzHOvWZ7v0A+llt37URpZ95Lzs5uWgL+PgWcaBcZBTDpSDnHKgHOSUA+UgpxwoBznlQDnIKQfKQU45UA5y7/If6edG37ob/71GrxW8VsgpB8pBTjlQDnLKgXKQUw6Ug5xyoBzklAPlIKccKAc55UA5yCkHykFOOVAOcsqBcpBTDpSDnHKgHOSUA+UgpxwoBznlQDnIKQfKQU45UA5yyoFykCv0v+ypxmsFrxVyyoFykFMOlIOccqAc5JQD5SCnHCgHOeVAOcgpB8pBTjlQDnLKgXKQUw6Ug5xyoBzklAPlIKccKAc55UA5yCkHykHuB8NNwlsNiUK4AAAAAElFTkSuQmCC">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#eef1ef;--panel:#fff;--panel-2:#f5f7f6;--fg:#15201c;--muted:#5b6a64;--line:#dce3df;--accent:#2f54c9;--accent-soft:#e7ecfb;
+--ok:#17803d;--ok-soft:#e3f4e8;--warn:#a86a10;--warn-soft:#fbf0dc;--sold:#6b7280;--sold-soft:#eceef1;--danger:#b42318;--danger-soft:#fde8e6;
+--display:"Sora",system-ui,sans-serif;--body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1413;--panel:#171d1c;--panel-2:#1e2524;--fg:#e7eeeb;--muted:#97a6a0;--line:#2b3432;--accent:#8aa2ff;--accent-soft:#232c4d;
+--ok:#5fcf86;--ok-soft:#173523;--warn:#e7b25a;--warn-soft:#3a2c12;--sold:#a3aab5;--sold-soft:#262a30;--danger:#ff8a80;--danger-soft:#3b1d1a;color-scheme:dark}}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--fg);font:14px/1.45 var(--body)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+h1,h2,h3{font-family:var(--display);margin:0}
+.muted{color:var(--muted);font-size:13px;margin:0}
+#map{position:fixed;inset:0}
+.top{position:fixed;z-index:4;top:calc(10px + env(safe-area-inset-top,0px));left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));display:flex;gap:8px;align-items:center;flex-wrap:wrap;pointer-events:none}
+.top>*{pointer-events:auto}
+.brand{background:var(--panel);border-radius:12px;padding:8px 12px;font-family:var(--display);font-weight:600;box-shadow:0 4px 16px rgba(0,0,0,.18);display:flex;align-items:center;gap:8px}
+.brand i{width:24px;height:24px;border-radius:7px;background:var(--accent);display:grid;place-items:center}
+.search{flex:1;min-width:180px;max-width:420px;position:relative}
+.search input{width:100%;border:0;border-radius:12px;padding:11px 14px;background:var(--panel);box-shadow:0 4px 16px rgba(0,0,0,.18)}
+.sugg{position:absolute;top:calc(100% + 6px);left:0;right:0;background:var(--panel);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.2);overflow:hidden}
+.sugg button{display:block;width:100%;text-align:left;border:0;background:none;padding:10px 14px;border-bottom:1px solid var(--line)}
+.pill{border:0;border-radius:12px;padding:10px 14px;background:var(--panel);box-shadow:0 4px 16px rgba(0,0,0,.18);font-weight:600;display:flex;align-items:center;gap:6px}
+.pill.pri{background:var(--accent);color:#fff}
+.pill.on{outline:3px solid #fff;background:#d4442a;color:#fff}
+.banner{position:fixed;z-index:4;left:50%;transform:translateX(-50%);top:calc(64px + env(safe-area-inset-top,0px));background:#15201cdd;color:#fff;padding:8px 14px;border-radius:999px;font-size:13px;max-width:92%;text-align:center}
+.count{position:fixed;z-index:4;left:max(10px,env(safe-area-inset-left,0px));bottom:calc(74px + env(safe-area-inset-bottom,0px));background:var(--panel);border-radius:12px;padding:8px 12px;box-shadow:0 4px 16px rgba(0,0,0,.18);font-size:13px;display:flex;gap:14px;flex-wrap:wrap;max-width:calc(100% - 20px)}
+.count b{font-family:var(--display)}
+.empty{position:fixed;z-index:4;left:50%;bottom:calc(130px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--panel);border-radius:14px;padding:14px 16px;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:min(380px,92%);font-size:13.5px}
+.empty b{font-family:var(--display)}
+.maplibregl-ctrl-bottom-right,.maplibregl-ctrl-bottom-left{margin-bottom:calc(60px + env(safe-area-inset-bottom,0px))}
+.maplibregl-ctrl-group{border-radius:10px!important}
+.mk{display:flex;flex-direction:column;align-items:center;cursor:pointer}
+.mk .lab{background:var(--panel);color:var(--fg);border-radius:999px;padding:5px 11px 5px 8px;font-family:var(--display);font-weight:600;font-size:13px;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.35);display:flex;align-items:center;gap:6px;border:2px solid transparent}
+.mk .lab i{width:9px;height:9px;border-radius:50%;background:var(--c)}
+.mk .stem{width:2px;height:26px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.mk .dot{width:12px;height:12px;border-radius:50%;background:#fff;border:3px solid var(--c)}
+.mk.sel .lab{background:var(--accent);color:#fff;border-color:#fff}.mk.sel .lab i{background:#fff}
+.mk.sel .dot{animation:pulse 1.6s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.8)}100%{box-shadow:0 0 0 18px rgba(255,255,255,0)}}
+
+/* Menu du bas et écrans */
+.nav{position:fixed;z-index:9;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--panel);border-top:1px solid var(--line);padding:0 env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+.nav button{border:0;background:none;padding:8px 0 9px;color:var(--muted);font-size:11px;font-weight:500;display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}
+.nav button.on{color:var(--accent)}
+.nav .bd{position:absolute;top:4px;left:calc(50% + 8px);background:var(--danger);color:#fff;border-radius:999px;font-size:10px;min-width:16px;height:16px;line-height:16px;text-align:center;padding:0 4px}
+.view{position:fixed;z-index:5;left:0;right:0;top:0;bottom:calc(58px + env(safe-area-inset-bottom,0px));overflow:auto;background:var(--bg);display:none;padding-top:env(safe-area-inset-top,0px)}
+.view.on{display:block}
+.vin{max-width:780px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-right,0px)) 28px max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:14px}
+.vhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.vhead h1{font-size:22px;flex:1;min-width:150px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.li{display:flex;gap:12px;align-items:center;padding:12px 14px;border:0;border-top:1px solid var(--line);background:none;width:100%;text-align:left;cursor:pointer}
+.li:first-child{border-top:0}
+.li:hover{background:var(--panel-2)}
+.li .tx{flex:1;min-width:0}
+.li .t{margin:0;font-weight:600;font-size:14px}
+.li .s{margin:0;color:var(--muted);font-size:13px}
+.ic{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;flex:0 0 36px;font-weight:600;font-size:13px}
+.ic svg{width:18px;height:18px}
+.b-a{background:var(--accent-soft);color:var(--accent)}.b-w{background:var(--warn-soft);color:var(--warn)}.b-d{background:var(--danger-soft);color:var(--danger)}.b-s{background:var(--ok-soft);color:var(--ok)}.b-n{background:var(--panel-2);color:var(--muted)}
+.lkb{display:flex;flex-direction:column;align-items:center;gap:10px}#mbox .f{display:flex;flex-direction:column;gap:4px}#mbox input,#mbox select,#mbox textarea{min-width:0;max-width:100%;box-sizing:border-box}#mbox textarea{width:100%}#homeV{padding-bottom:96px}#lock{position:fixed;inset:0;z-index:999;background:var(--bg);display:grid;place-items:center;padding:20px}#lock[hidden]{display:none}#lock h2{font:700 22px Sora,Inter,system-ui,sans-serif;margin:0}.lkd{font-size:26px;letter-spacing:.4em;margin:6px 0;color:var(--accent)}.lkm{min-height:36px;max-width:260px;text-align:center;font-size:12.5px;color:var(--muted)}.lkp{display:grid;grid-template-columns:repeat(3,72px);gap:12px}.lkp button{height:60px;border-radius:30px;border:1px solid var(--line);background:var(--panel);color:var(--fg);font:600 22px Inter,system-ui,sans-serif}.lkp button.sm{font-size:13px;border:0;background:none;color:var(--muted)}
+.hero{position:relative;height:250px;overflow:hidden;background:#1d2a24}.hero .ht{position:absolute;left:50%;top:0;width:1280px;height:768px}.hero .ht img{position:absolute;width:256px;height:256px;display:block}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(8,12,11,.2),rgba(8,12,11,.35) 45%,rgba(8,12,11,.6) 78%,var(--bg))}
+.hero .hx{position:absolute;z-index:2;left:max(18px,env(safe-area-inset-left,0px));right:18px;bottom:30px;color:#f3f7f5;text-shadow:0 1px 8px rgba(0,0,0,.5)}.hero .hx small{display:block;font-size:12.5px;opacity:.9}.hero .hx small::first-letter{text-transform:uppercase}.hero h1{font-size:28px;margin:2px 0 6px}
+.hero .big{display:flex;align-items:baseline;gap:10px}.hero .big b{font:700 44px/1 Sora,Inter,system-ui,sans-serif;color:#ffb454}.hero .big span{font-size:13.5px}
+.kchips{display:flex;gap:8px;overflow-x:auto;margin-top:-34px;position:relative;z-index:3;padding-bottom:2px;scrollbar-width:none}.kchips::-webkit-scrollbar{display:none}.kchips div{flex:none;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:9px 14px;box-shadow:0 4px 14px rgba(0,0,0,.18)}.kchips b{display:block;font:700 18px Sora,Inter,system-ui,sans-serif}.kchips span{font-size:11px;color:var(--muted);white-space:nowrap}
+.fab{position:fixed;z-index:7;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(74px + env(safe-area-inset-bottom,0px));width:50px;height:50px;border-radius:17px;border:0;background:#ffb454;color:#2a1a00;font:700 28px/1 Sora,Inter,system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);cursor:pointer}
+.kp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media (min-width:700px){.kp{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.kp div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.kp span{display:block;font-size:11px;color:var(--muted)}.kp b{font-family:var(--display);font-size:22px}
+.lbl{margin:6px 2px -4px;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+.btn{border-radius:10px;padding:10px 12px;border:1px solid var(--line);background:var(--panel-2);font-weight:600;font-size:13px;text-align:center;text-decoration:none;color:var(--fg);display:inline-block}
+.btn.pri{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn.del{color:var(--danger)}
+.btn.sm{padding:6px 10px;font-size:12px}
+.row2{display:flex;gap:8px;flex-wrap:wrap}
+.tag{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.t-vente{background:var(--ok-soft);color:var(--ok)}.t-compromis{background:var(--warn-soft);color:var(--warn)}.t-vendu{background:var(--sold-soft);color:var(--sold)}
+.dd [hidden]{display:none!important}.f{min-width:0}.f input,.f select{width:100%;min-width:0;box-sizing:border-box}.t-prospect{background:#efe6fb;color:#6d3bb8}.locb{position:fixed;z-index:6;right:10px;bottom:calc(182px + env(safe-area-inset-bottom,0px));width:40px;height:40px;border-radius:10px;border:0;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.3);display:grid;place-items:center;color:#2f54c9;cursor:pointer}.tools{display:grid;grid-template-columns:1fr;gap:8px}.sim-r{background:var(--panel-2);border-radius:12px;padding:12px;margin-top:12px;display:grid;grid-template-columns:1fr auto;gap:6px 10px;font-size:14px}.sim-r b{text-align:right}.sim-r .big{font-size:20px}
+.t-excl{background:var(--accent-soft);color:var(--accent)}.t-simple{background:var(--panel-2);color:var(--muted);border:1px solid var(--line)}.t-red{background:var(--danger-soft);color:var(--danger)}
+.in{width:100%;border:1px solid var(--line);background:var(--panel-2);border-radius:10px;padding:10px 12px}
+.tw{overflow:auto}
+.tw table{border-collapse:collapse;width:100%;min-width:820px;font-size:13px}
+.tw th{position:sticky;top:0;background:var(--panel-2);text-align:left;padding:10px;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);cursor:pointer;white-space:nowrap;border-bottom:1px solid var(--line)}
+.tw td{padding:11px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tw tbody tr{cursor:pointer}.tw tbody tr:hover{background:var(--panel-2)}
+.tw .num{text-align:right;font-variant-numeric:tabular-nums}
+.menu{position:relative}
+.dd{position:absolute;top:calc(100% + 6px);left:0;background:var(--panel);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.3);display:none;flex-direction:column;min-width:230px;overflow:hidden;z-index:8}
+.dd.open{display:flex}
+.dd button,.dd label{border:0;background:none;padding:13px 14px;text-align:left;cursor:pointer;border-bottom:1px solid var(--line);font-weight:500}
+.kv{display:grid;grid-template-columns:1fr auto;gap:6px 12px}.kv span{color:var(--muted)}.kv b{text-align:right}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.cell{background:var(--panel-2);border-radius:10px;padding:8px 10px;min-width:0}
+.cell span{display:block;font-size:11px;color:var(--muted)}.cell b{font-variant-numeric:tabular-nums}
+.pad{padding:14px}
+
+/* Fiche d'un bien */
+.sheet{position:fixed;z-index:6;top:calc(66px + env(safe-area-inset-top,0px));right:max(10px,env(safe-area-inset-right,0px));bottom:calc(68px + env(safe-area-inset-bottom,0px));width:min(420px,calc(100% - 20px));background:var(--panel);border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.35);display:flex;flex-direction:column;overflow:hidden;transform:translateX(30px);opacity:0;pointer-events:none;transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .3s}
+.sheet.open{transform:none;opacity:1;pointer-events:auto}
+.scroll{overflow:auto;flex:1;min-height:0}
+.gal{position:relative;background:var(--panel-2)}
+.slides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.slides::-webkit-scrollbar{display:none}
+.slides figure{flex:0 0 100%;margin:0;scroll-snap-align:start;aspect-ratio:16/10;max-width:100%}
+.slides img{width:100%;height:100%;object-fit:cover;display:block}
+.nophoto{aspect-ratio:16/10;display:grid;place-items:center;color:var(--muted);font-size:13px;text-align:center;padding:20px}
+.gnav{position:absolute;top:50%;transform:translateY(-50%);width:32px;height:32px;border-radius:50%;border:0;background:rgba(255,255,255,.9);color:#15201c}
+.gnav.l{left:8px}.gnav.r{right:8px}
+.x{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#15201c;font-size:18px;z-index:2}
+.sec{padding:16px 18px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+.poi{display:flex;flex-direction:column;gap:4px}.poi h6{margin:10px 0 2px;font-size:12px;font-weight:700}.poi .r{display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding:5px 0;border-top:1px solid var(--line)}.poi .r span{min-width:0}.poi .r small{display:block;color:var(--muted);font-size:11.5px;overflow:hidden;text-overflow:ellipsis}.poi .r b{white-space:nowrap}.poi .r.no b{color:var(--muted);font-weight:500}.poi .src{font-size:11px;color:var(--muted);margin-top:8px;line-height:1.35}
+.sec h5{margin:0;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.tags{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.ttl{font-family:var(--display);font-size:19px;margin:0}
+.price b{font-family:var(--display);font-size:28px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.dpe{display:flex;gap:3px;align-items:flex-end}.dpe span{flex:1;height:20px;border-radius:4px;display:grid;place-items:center;font-size:11px;font-weight:700;color:#fff;opacity:.3}
+.dpe span.on{height:30px;opacity:1;box-shadow:0 0 0 2px var(--fg)}
+.visit{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:8px 0;border-top:1px dashed var(--line)}
+.visit p{grid-column:1/-1;margin:0;font-size:12.5px;color:var(--muted)}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 18px;border-top:1px solid var(--line)}
+form .f{display:flex;flex-direction:column;gap:4px}
+form label{font-size:12px;color:var(--muted)}
+form input,form select,form textarea{border:1px solid var(--line);background:var(--panel-2);border-radius:9px;padding:8px 10px;width:100%}
+.err{color:var(--danger);font-size:12.5px}
+
+/* Fenêtre de saisie */
+.modal{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.5);display:none;align-items:flex-end;justify-content:center}
+.modal.open{display:flex}
+.mbox{background:var(--panel);border-radius:16px 16px 0 0;width:min(540px,100%);max-height:92%;overflow:auto;padding:18px max(18px,env(safe-area-inset-right,0px)) calc(18px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:12px}
+@media (min-width:700px){.modal{align-items:center}.mbox{border-radius:16px}}
+@media (max-width:700px){.pill{padding:9px 12px;font-size:13px}.brand span{display:none}.banner{top:auto;bottom:calc(120px + env(safe-area-inset-bottom,0px))}.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}.sheet{top:auto;max-height:78%;transform:translateY(40px)}.sheet.open{transform:none}}
+.toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;background:var(--fg);color:var(--panel);padding:9px 14px;border-radius:10px;font-size:13px;z-index:30;transition:.3s;pointer-events:none;max-width:90%;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){.sheet{transition:none}.mk.sel .dot{animation:none}}
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div class="top">
+  <div class="brand"><i><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg></i><span>Quartier CRM</span></div>
+  <div class="search"><input id="q" placeholder="Rechercher une adresse ou une commune" autocomplete="off"><div class="sugg" id="sugg" hidden></div></div>
+  <button class="pill pri" id="add">+ Ajouter</button>
+  <button class="pill" id="home">Vue d'ensemble</button>
+  <div class="menu"><button class="pill" id="mn" aria-label="Plus d'options">⋯</button>
+    <div class="dd" id="dd"><button id="blab">Noms de rues : afficher / masquer</button><button id="b3d">Bâtiments 3D : afficher / masquer</button><button id="bcad">Parcelles cadastrales : afficher / masquer</button><button id="bpin">Code de verrouillage</button><button id="bdvf" hidden>Ventes réelles DVF : afficher / masquer</button><label hidden>Importer des ventes DVF (fichiers .csv)<input type="file" id="impdvf" accept=".csv,text/csv,text/plain" multiple hidden></label><button id="exp">Sauvegarder mes données</button><label>Importer une sauvegarde<input type="file" id="imp" accept="application/json" hidden></label></div></div>
+</div>
+<button class="locb" id="loc" aria-label="Ma position" title="Ma position"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="7.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3"/></svg></button>
+<div id="lock" hidden><div class="lkb"><h2>Quartier CRM</h2><p id="lk-d" class="lkd"></p><p id="lk-m" class="lkm"></p><div class="lkp"><button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button data-k="f" class="sm">Oublié ?</button><button data-k="0">0</button><button data-k="x" class="sm">⌫</button></div></div></div>
+<div class="banner" id="banner" hidden>Touchez la maison à ajouter sur la carte</div>
+<div class="count" id="count"></div>
+<div class="empty" id="empty" hidden><b>Aucun bien sur la carte</b><br>Cherchez un secteur et touchez une maison pour la voir en Street View, ou utilisez « + Ajouter » pour créer un bien.</div>
+<section class="sheet" id="sheet" aria-label="Fiche du bien"></section>
+
+<div class="view on" id="v-home"><div id="homeHero"></div><div class="vin" id="homeV"></div><button class="fab" id="homeFab" aria-label="Ajouter un bien">+</button></div>
+<div class="view" id="v-biens"><div class="vin">
+  <div class="vhead"><h1 id="tt">Mes mandats</h1>
+    <select id="tf" class="in" style="width:auto" aria-label="Filtrer par statut"><option value="">Tous les statuts</option><option value="vente">À vendre</option><option value="compromis">Sous compromis</option><option value="vendu">Vendus</option><option value="prospect">Prospects</option></select></div>
+  <div class="card tw"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
+  <p class="muted">Touchez une ligne pour voir le bien sur la carte. Touchez un titre de colonne pour trier.</p></div></div>
+<div class="view" id="v-ach"><div class="vin" id="achV"></div></div>
+<div class="view" id="v-fa"><div class="vin" id="faV"></div></div>
+<div class="view" id="v-agenda"><div class="vin" id="agendaV"></div></div>
+
+<nav class="nav" id="nav" aria-label="Menu principal"></nav>
+<div class="modal" id="modal"><div class="mbox" id="mbox"></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script>
+/* ---------- Données (enregistrées dans ce navigateur) ---------- */
+const K={b:'quartier-crm-biens',a:'quartier-crm-acheteurs',r:'quartier-crm-rdv',bk:'quartier-crm-lastbackup'};
+const ld=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v??d}catch(e){return d}};
+let biens=ld(K.b,[]),acheteurs=ld(K.a,[]),rdvs=ld(K.r,[]);
+const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){alert('Stockage plein : retirez des photos ou utilisez « Sauvegarder ».')}};
+const save=()=>sv(K.b,biens),saveA=()=>sv(K.a,acheteurs),saveR=()=>sv(K.r,rdvs);
+const ST0={vente:['À vendre','t-vente','#17803d'],compromis:['Sous compromis','t-compromis','#c98a1c'],vendu:['Vendu','t-vendu','#7b818c'],prospect:['Prospect','t-prospect','#7c3aed']};
+const ST=new Proxy(ST0,{get:(t,k)=>t[k]||t.vente});
+const eur=n=>n||n===0?new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(n):'—';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const todayS=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const T12=()=>{const d=new Date();d.setHours(12,0,0,0);return d};
+const dd=s=>Math.round((new Date(s+'T12:00:00')-T12())/864e5);
+const days=s=>Math.max(0,-dd(s));
+const addM=(s,m)=>{const d=new Date(s+'T12:00:00');d.setMonth(d.getMonth()+m);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const fdate=s=>s?new Date(s+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'}):'—';
+const fday=s=>{const n=dd(s);return n===0?"Aujourd'hui":n===1?'Demain':new Date(s+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})};
+const pl=(n,s,p)=>n+' '+(n>1?(p||s+'s'):s);
+const initials=n=>String(n||'?').split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+const byId=(arr,id)=>arr.find(x=>x.id===id);
+const honOf=b=>b.prix&&b.hon?b.prix-b.prix*100/(100+ +b.hon):0;
+const adrOf=b=>b?(b.adresse||b.type||'Bien'):'Bien supprimé';
+const IC={home:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>',map:'<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/>',list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',users:'<path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 00-3-3.9M16 3.1a4 4 0 010 7.8"/>',cal:'<path d="M3 6h18v15H3zM3 10h18M8 3v4M16 3v4"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',phone:'<path d="M22 16.9v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3.1 19.5 19.5 0 01-6-6A19.8 19.8 0 012.1 4.2 2 2 0 014.1 2h3a2 2 0 012 1.7c.1 1 .4 1.9.7 2.8a2 2 0 01-.5 2.1L8.1 9.9a16 16 0 006 6l1.3-1.3a2 2 0 012.1-.4c.9.3 1.8.6 2.8.7a2 2 0 011.7 2z"/>',check:'<path d="M20 6L9 17l-5-5"/>',save:'<path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/>',eye:'<circle cx="12" cy="12" r="3"/><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/>'};
+const ico=(n,s=22)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
+let tt;function toast(m,ms){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),ms||2800)}
+
+/* ---------- Rapprochement acheteurs / biens ---------- */
+function match(a,b){
+  if(a.archive||b.statut==='vendu'||b.statut==='prospect'||!a.budget||!b.prix)return null;
+  const notes=[];let miss=0;
+  if(+b.prix>+a.budget){if(+b.prix<=a.budget*1.05)notes.push('budget un peu juste');else return null}
+  if(a.pieces&&b.pieces&&+b.pieces<+a.pieces){miss++;notes.push('moins de pièces')}
+  if(a.surf&&b.surf&&+b.surf<+a.surf){miss++;notes.push('surface plus petite')}
+  if(miss>=2)return null;
+  const good=!notes.length;
+  return{lab:good?'Très bon':'Moyen',cls:good?'t-vente':'t-compromis',notes};
+}
+const compatB=b=>acheteurs.map(a=>({a,m:match(a,b)})).filter(x=>x.m).sort((x,y)=>(x.m.lab==='Très bon'?0:1)-(y.m.lab==='Très bon'?0:1));
+const compatA=a=>biens.map(b=>({b,m:match(a,b)})).filter(x=>x.m).sort((x,y)=>(x.m.lab==='Très bon'?0:1)-(y.m.lab==='Très bon'?0:1));
+
+/* ---------- Carte : photo aérienne IGN + bâtiments 3D + noms de rues ---------- */
+const LIGHT={anchor:'map',position:[1.4,225,40],intensity:.55,color:'#fff1d6'};
+const BASE={version:8,light:LIGHT,
+  sources:{
+    ortho:{type:'raster',tileSize:256,maxzoom:19,attribution:'© IGN – Géoplateforme',
+      tiles:['https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ORTHOIMAGERY.ORTHOPHOTOS&STYLE=normal&TILEMATRIXSET=PM&FORMAT=image/jpeg&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}']},
+    cad:{type:'raster',tileSize:256,maxzoom:19,attribution:'© IGN – Cadastre',tiles:['https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=CADASTRALPARCELS.PARCELLAIRE_EXPRESS&STYLE=normal&TILEMATRIXSET=PM&FORMAT=image/png&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}']},
+    dvf:{type:'geojson',data:{type:'FeatureCollection',features:[]}},
+    bdtopo:{type:'vector',minzoom:15,maxzoom:16,tiles:['https://data.geopf.fr/tms/1.0.0/BDTOPO/{z}/{x}/{y}.pbf']}},
+  layers:[{id:'ortho',type:'raster',source:'ortho'},{id:'cad',type:'raster',source:'cad',layout:{visibility:'none'},paint:{'raster-opacity':.95}},
+    {id:'bat',type:'fill-extrusion',source:'bdtopo','source-layer':'batiment',minzoom:15,
+     paint:{'fill-extrusion-color':['interpolate',['linear'],['coalesce',['get','hauteur'],['*',['coalesce',['get','nombre_d_etages'],1],3],3],3,'#f1e6d2',8,'#e6d6bb',15,'#d6c3a4',30,'#c5b08f'],
+       'fill-extrusion-opacity':['interpolate',['linear'],['zoom'],15,.75,17.5,.97],
+       'fill-extrusion-vertical-gradient':true,
+       'fill-extrusion-base':0,
+       'fill-extrusion-height':['max',1,['-',['coalesce',['get','hauteur'],['*',['coalesce',['get','nombre_d_etages'],1],3],3],.5]]}},
+    {id:'bat_roof',type:'fill-extrusion',source:'bdtopo','source-layer':'batiment',minzoom:16,
+     paint:{'fill-extrusion-color':'#a9573e','fill-extrusion-opacity':['interpolate',['linear'],['zoom'],16,0,17.5,.95],
+       'fill-extrusion-vertical-gradient':false,
+       'fill-extrusion-base':['max',0.5,['-',['coalesce',['get','hauteur'],['*',['coalesce',['get','nombre_d_etages'],1],3],3],.5]],
+       'fill-extrusion-height':['coalesce',['get','hauteur'],['*',['coalesce',['get','nombre_d_etages'],1],3],3]}},
+    {id:'dvf',type:'circle',source:'dvf',minzoom:13,layout:{visibility:'none'},paint:{'circle-color':['interpolate',['linear'],['coalesce',['get','yr'],2021],2021,'#ffc078',2026,'#d9480f'],'circle-radius':['interpolate',['linear'],['zoom'],14,4,19,11],'circle-stroke-color':'#fff','circle-stroke-width':2,'circle-pitch-alignment':'viewport','circle-opacity':.95}}]};
+const map=new maplibregl.Map({container:'map',style:BASE,center:[5.1386,45.5006],zoom:16.6,pitch:60,bearing:-20,maxPitch:75});
+map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),'bottom-right');
+let labelsOn=true,cadOn=false,dvfOn=false,dvfFC={type:'FeatureCollection',features:[]};
+map.once('load',()=>{
+  fetch('https://data.geopf.fr/annexes/ressources/vectorTiles/styles/PLAN.IGN/standard.json').then(r=>r.json()).then(plan=>{
+    const st=JSON.parse(JSON.stringify(BASE));
+    st.glyphs=plan.glyphs;if(plan.sprite)st.sprite=plan.sprite;
+    for(const [k,v] of Object.entries(plan.sources||{}))st.sources['p_'+k]=v;
+    (plan.layers||[]).filter(l=>l.type==='symbol'&&!l.ref&&l.layout&&l.layout['text-field']).forEach(l=>{
+      const c=JSON.parse(JSON.stringify(l));c.id='p_'+l.id;c.source='p_'+l.source;
+      c.paint=Object.assign({},c.paint,{'text-color':'#ffffff','text-halo-color':'#1b1f1e','text-halo-width':1.8,'text-opacity':1});
+      st.layers.push(c)});
+    const v3=map.getLayoutProperty('bat','visibility');
+    map.setStyle(st,{diff:false});
+    map.once('styledata',()=>{try{map.getSource('dvf').setData(dvfFC);if(dvfOn)map.setLayoutProperty('dvf','visibility','visible')}catch(_){}if(cadOn)map.setLayoutProperty('cad','visibility','visible');if(v3==='none'){map.setLayoutProperty('bat','visibility','none');map.setLayoutProperty('bat_roof','visibility','none')}});
+  }).catch(()=>{});
+});
+
+/* ---------- Repères sur la carte ---------- */
+const markers={};let sel=null,addMode=false;
+function mkEl(b){const d=document.createElement('div');d.className='mk';d.style.setProperty('--c',ST[b.statut][2]);
+  d.innerHTML=`<div class="lab"><i></i>${b.prix?Math.round(b.prix/1000)+' k€':(b.statut==='prospect'?'Prospect':'Nouveau')}</div><div class="stem"></div><div class="dot"></div>`;
+  d.addEventListener('click',e=>{e.stopPropagation();openBien(b.id)});return d}
+function drawMarkers(){Object.values(markers).forEach(m=>m.remove());for(const k in markers)delete markers[k];
+  biens.forEach(b=>{markers[b.id]=new maplibregl.Marker({element:mkEl(b),anchor:'bottom'}).setLngLat([b.lng,b.lat]).addTo(map);if(b.id===sel)markers[b.id].getElement().classList.add('sel')});
+  const a=biens.filter(b=>b.statut!=='vendu'&&b.statut!=='prospect'),np=biens.filter(b=>b.statut==='prospect').length;
+  document.getElementById('count').innerHTML=(np?`<span><b>${np}</b> prospect${np>1?'s':''}</span>`:'')+`<span><b>${a.length}</b> mandats actifs</span><span><b>${biens.filter(b=>b.mandat==='Exclusif'&&b.statut!=='vendu').length}</b> exclusifs</span>`;
+  document.getElementById('empty').hidden=!(cur==='map'&&biens.length===0);}
+
+/* ---------- Navigation ---------- */
+const NAV=[['home','Accueil','home'],['map','Carte','map'],['biens','Biens','list'],['ach','Acheteurs','users'],['agenda','Agenda','cal']];
+let cur='home';
+function go(v){
+  cur=v;
+  document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));
+  const tab=v==='fa'?'ach':v;
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===tab));
+  const onMap=v==='map';
+  document.querySelector('.top').style.display=onMap?'':'none';
+  document.getElementById('count').style.display=onMap?'':'none';document.getElementById('loc').style.display=onMap?'':'none';
+  if(!onMap){hideSheet();addMode=false;document.getElementById('add').classList.remove('on');document.getElementById('banner').hidden=true;if(spot)spot.remove()}
+  document.getElementById('empty').hidden=!(onMap&&biens.length===0);
+  renderView(v);
+  if(!onMap)document.querySelector('.view.on').scrollTop=0;
+}
+function renderView(v){({home:renderHome,biens:renderTable,ach:renderAch,agenda:renderAgenda,fa:()=>renderFA(faId)}[v]||(()=>{}))()}
+function renderAll(){renderNav();drawMarkers();if(cur!=='map')renderView(cur)}
+function showBien(id){go('map');openBien(id)}
+
+/* ---------- Écran d'accueil : À faire ---------- */
+let homeItems=[];
+const lastBackup=()=>{try{return localStorage.getItem(K.bk)}catch(e){return null}};
+function todoItems(){
+  const it=[],T=todayS();
+  rdvs.filter(r=>r.date===T).sort((x,y)=>(x.heure||'').localeCompare(y.heure||'')).forEach(r=>it.push({c:'b-a',i:'cal',t:`Visite aujourd'hui à ${r.heure||'—'}`,s:`${rdvNom(r)} · ${adrOf(byId(biens,r.bienId))}`,a:['view','agenda']}));
+  const past=rdvs.filter(r=>r.date<T);
+  if(past.length)it.push({c:'b-w',i:'check',t:pl(past.length,'visite')+' à enregistrer',s:'Notez le retour des acquéreurs',a:['view','agenda']});
+  biens.filter(b=>b.statut==='vente'&&b.signe).forEach(b=>{
+    const d=dd(addM(b.signe,+b.duree||3)),nom=b.mandat==='Exclusif'?"l'exclusivité":'le mandat';
+    if(d<0)it.push({c:'b-d',i:'clock',t:`Fin de ${nom} dépassée de ${pl(-d,'jour')}`,s:adrOf(b),a:['bien',b.id]});
+    else if(d<=30)it.push({c:'b-w',i:'clock',t:`Fin de ${nom} dans ${pl(d,'jour')}`,s:adrOf(b),a:['bien',b.id]});
+  });
+  biens.filter(b=>b.statut==='vente'&&b.signe).forEach(b=>{
+    const dates=(b.visites||[]).map(v=>v.date).concat(b.signe).sort(),last=dates[dates.length-1],n=days(last);
+    if(n>=14&&!rdvs.some(r=>r.bienId===b.id))it.push({c:'b-n',i:'eye',t:`Aucune visite depuis ${pl(n,'jour')}`,s:adrOf(b),a:['bien',b.id]});
+  });
+  biens.filter(b=>b.statut==='vente'&&b.signe&&days(b.signe)<=21).forEach(b=>{const n=compatB(b).length;
+    if(n)it.push({c:'b-s',i:'users',t:pl(n,'acheteur compatible','acheteurs compatibles'),s:adrOf(b),a:['bien',b.id]})});
+  acheteurs.filter(a=>!a.archive).forEach(a=>{const n=days(a.dernierContact||a.cree||T);
+    if(n>=10)it.push({c:'b-n',i:'phone',t:'Rappeler '+a.nom,s:`Pas de contact depuis ${pl(n,'jour')}`,a:['ach',a.id]})});
+  const hasData=biens.length||acheteurs.length||rdvs.length,lb=lastBackup();
+  if(hasData&&(!lb||days(lb)>=7))it.push({c:'b-w',i:'save',t:'Pensez à sauvegarder vos données',s:lb?`Dernière sauvegarde il y a ${pl(days(lb),'jour')}`:'Aucune sauvegarde pour l\'instant',a:['backup']});
+  return it;
+}
+function heroTiles(lat,lng){
+  const z=17,n=2**z,x=(lng+180)/360*n,r=lat*Math.PI/180,y=(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n,ix=Math.floor(x),iy=Math.floor(y),fx=x-ix,fy=y-iy;
+  let h='';for(let dy=-1;dy<=1;dy++)for(let dx=-2;dx<=2;dx++)h+=`<img alt="" onerror="this.remove()" src="https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ORTHOIMAGERY.ORTHOPHOTOS&STYLE=normal&TILEMATRIXSET=PM&FORMAT=image/jpeg&TILEMATRIX=${z}&TILEROW=${iy+dy}&TILECOL=${ix+dx}" style="left:${(dx+2)*256}px;top:${(dy+1)*256}px">`;
+  return `<div class="ht" style="margin-left:${-(2+fx)*256}px;margin-top:${-(1+fy)*256+110}px">${h}</div>`}
+function renderHome(){
+  const T=todayS(),act=biens.filter(b=>b.statut!=='vendu'&&b.statut!=='prospect');
+  const gb=biens.filter(b=>isFinite(+b.lat)&&isFinite(+b.lng)&&b.lat!==''&&b.lng!==''),c0=gb.length?[gb.reduce((s,b)=>s+ +b.lat,0)/gb.length,gb.reduce((s,b)=>s+ +b.lng,0)/gb.length]:[45.5006,5.1386];
+  const nvt=rdvs.filter(r=>r.date===T&&!r.fait).length;
+  document.getElementById('homeHero').innerHTML=`<div class="hero">${heroTiles(c0[0],c0[1])}<div class="hx"><small>${new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}</small><h1>Bonjour</h1><div class="big"><b>${act.length}</b><span>mandat${act.length>1?'s':''} actif${act.length>1?'s':''}${nvt?' · '+nvt+' visite'+(nvt>1?'s':'')+' aujourd\'hui':''}</span></div></div></div>`;
+  const hon=act.reduce((s,b)=>s+honOf(b),0),w7=rdvs.filter(r=>r.date>=T&&dd(r.date)<=7).length;
+  homeItems=todoItems();
+  const week=rdvs.filter(r=>r.date>T&&dd(r.date)<=7).sort((x,y)=>(x.date+(x.heure||'')).localeCompare(y.date+(y.heure||''))).slice(0,5);
+  const empty=!biens.length&&!acheteurs.length;
+  document.getElementById('homeV').innerHTML=`
+   <div class="kchips"><div><b>${act.length}</b><span>Mandats</span></div><div><b>${acheteurs.filter(a=>!a.archive).length}</b><span>Acheteurs</span></div><div><b>${w7}</b><span>Visites 7 j</span></div><div><b>${hon>=1000?Math.round(hon/1000)+' k€':Math.round(hon)+' €'}</b><span>Honoraires en jeu</span></div></div>
+   ${empty?`<div class="card pad"><h3 style="font-size:17px">Pour commencer</h3><p class="muted" style="margin:6px 0 12px">Ajoutez votre premier bien depuis la carte, puis un acheteur. L'écran d'accueil se remplira tout seul.</p><div class="row2"><button class="btn pri" data-go="map">Ouvrir la carte</button><button class="btn" data-go="newA">Ajouter un acheteur</button></div></div>`:''}
+   <p class="lbl">À faire</p>
+   <div class="card">${homeItems.map((x,i)=>`<button class="li" data-i="${i}"><div class="ic ${x.c}">${ico(x.i)}</div><div class="tx"><p class="t">${esc(x.t)}</p><p class="s">${esc(x.s)}</p></div></button>`).join('')||`<div class="pad"><p class="muted">Rien d'urgent pour l'instant.</p></div>`}</div>
+   ${week.length?`<p class="lbl">Cette semaine</p><div class="card">${week.map(r=>`<button class="li" data-view="agenda"><div class="ic b-a">${ico('cal')}</div><div class="tx"><p class="t">${fday(r.date)} · ${esc(r.heure||'')}</p><p class="s">${esc(rdvNom(r))} · ${esc(adrOf(byId(biens,r.bienId)))}</p></div></button>`).join('')}</div>`:''}`;
+  document.getElementById('homeV').insertAdjacentHTML('beforeend',statsHtml());
+}
+document.getElementById('homeFab').onclick=()=>{go('map');if(!addMode)document.getElementById('add').click()};
+document.getElementById('homeV').addEventListener('click',e=>{
+  const g=e.target.closest('[data-go]');if(g){if(g.dataset.go==='map')go('map');else achForm({id:'a'+Date.now(),cree:todayS()},true);return}
+  const v=e.target.closest('[data-view]');if(v){go(v.dataset.view);return}
+  const b=e.target.closest('[data-i]');if(!b)return;const a=homeItems[+b.dataset.i].a;
+  if(a[0]==='view')go(a[1]);else if(a[0]==='bien')showBien(a[1]);else if(a[0]==='ach'){faId=a[1];go('fa')}else if(a[0]==='backup')exportData();
+});
+
+/* ---------- Tableau des mandats ---------- */
+const COLS=[['ref','Réf.'],['type','Bien'],['adresse','Adresse'],['prix','Prix','num'],['surf','m²','num'],['pieces','Pièces','num'],['statut','Statut'],['mandat','Mandat'],['signe','Signé le'],['jours','Jours','num'],['nv','Visites','num']];
+let sortK='signe',sortD=-1;
+function renderTable(){
+  const f=document.getElementById('tf').value;
+  const r=biens.map(b=>({...b,jours:b.signe?days(b.signe):null,nv:(b.visites||[]).length})).filter(b=>f?b.statut===f:b.statut!=='prospect');
+  const empty=v=>v===''||v==null;
+  r.sort((a,b)=>{const x=a[sortK],y=b[sortK];if(empty(x))return 1;if(empty(y))return -1;return (x>y?1:x<y?-1:0)*sortD});
+  document.getElementById('tt').textContent='Mes mandats ('+r.length+')';
+  document.getElementById('th').innerHTML='<tr>'+COLS.map(([k,l,c])=>`<th data-k="${k}" class="${c||''}">${l}${sortK===k?(sortD>0?' ▲':' ▼'):''}</th>`).join('')+'</tr>';
+  document.getElementById('tb').innerHTML=r.map(b=>`<tr data-id="${esc(b.id)}"><td>${esc(b.ref||'—')}</td><td>${esc(b.type||'—')}</td><td>${esc(b.adresse||'—')}</td><td class="num">${b.prix?eur(+b.prix):'—'}</td><td class="num">${b.surf||'—'}</td><td class="num">${b.pieces||'—'}</td><td><span class="tag ${ST[b.statut][1]}">${ST[b.statut][0]}</span></td><td><span class="tag ${b.mandat==='Exclusif'?'t-excl':'t-simple'}">${esc(b.mandat)}</span></td><td>${fdate(b.signe)}</td><td class="num">${b.jours===null?'—':b.jours}</td><td class="num">${b.nv}</td></tr>`).join('')||`<tr><td colspan="${COLS.length}" style="white-space:normal;padding:20px;color:var(--muted)">Aucun mandat pour l'instant. Ajoutez un bien depuis la carte.</td></tr>`;
+}
+document.getElementById('tf').onchange=renderTable;
+document.getElementById('th').addEventListener('click',e=>{const t=e.target.closest('th');if(!t)return;const k=t.dataset.k;if(sortK===k)sortD*=-1;else{sortK=k;sortD=1}renderTable()});
+document.getElementById('tb').addEventListener('click',e=>{const tr=e.target.closest('tr[data-id]');if(tr)showBien(tr.dataset.id)});
+
+/* ---------- Fenêtre de saisie ---------- */
+const modal=document.getElementById('modal'),mbox=document.getElementById('mbox');
+const openModal=h=>{mbox.innerHTML=h;modal.classList.add('open')};
+const closeModal=()=>modal.classList.remove('open');
+modal.addEventListener('click',e=>{if(e.target===modal)closeModal()});
+const fld=(id,l,t,v,ph,x='')=>`<div class="f"><label for="${id}">${l}</label><input id="${id}" type="${t}" ${t==='number'?'step="any" min="0"':''} placeholder="${esc(ph||'')}" value="${esc(v??'')}" ${x}></div>`;
+const gv=id=>document.getElementById(id).value.trim();
+
+/* ---------- Acheteurs ---------- */
+const FIN=[['valide','Accord de prêt'],['avalider','À valider'],['comptant','Apport / comptant']];
+const finLab=k=>(FIN.find(f=>f[0]===k)||[,'Financement ?'])[1];
+const finCls=k=>k==='valide'||k==='comptant'?'t-vente':k==='avalider'?'t-compromis':'t-simple';
+let achQ='',faId=null;
+function renderAch(){
+  const list=acheteurs.filter(a=>!achQ||(a.nom||'').toLowerCase().includes(achQ.toLowerCase())).sort((x,y)=>(x.archive?1:0)-(y.archive?1:0)||(x.nom||'').localeCompare(y.nom||''));
+  document.getElementById('achV').innerHTML=`<div class="vhead"><h1>Acheteurs (${acheteurs.length})</h1><button class="btn pri" id="achAdd">+ Ajouter</button></div>
+   <input class="in" id="achQ" placeholder="Rechercher un acheteur" value="${esc(achQ)}" autocomplete="off">
+   <div class="card">${list.map(a=>`<button class="li" data-id="${esc(a.id)}"><div class="ic b-a">${esc(initials(a.nom))}</div><div class="tx"><p class="t">${esc(a.nom)}${a.archive?' · archivé':''}</p><p class="s">${a.budget?'Budget '+eur(+a.budget):'Budget ?'}${a.pieces?' · '+a.pieces+' p min.':''}${a.secteur?' · '+esc(a.secteur):''}</p></div><span class="tag ${finCls(a.financement)}">${finLab(a.financement)}</span></button>`).join('')||`<div class="pad"><p class="muted">${acheteurs.length?'Aucun résultat.':'Aucun acheteur pour l\'instant. Ajoutez-en un pour voir les biens compatibles.'}</p></div>`}</div>`;
+  document.getElementById('achAdd').onclick=()=>achForm({id:'a'+Date.now(),cree:todayS()},true);
+  const q=document.getElementById('achQ');q.oninput=()=>{achQ=q.value;const p=q.selectionStart;renderAch();const n=document.getElementById('achQ');n.focus();n.setSelectionRange(p,p)};
+  document.getElementById('achV').querySelectorAll('.li').forEach(l=>l.onclick=()=>{faId=l.dataset.id;go('fa')});
+}
+function achForm(a,isNew){
+  openModal(`<h3 style="font-size:18px">${isNew?'Nouvel acheteur':'Modifier l\'acheteur'}</h3><form id="af" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+   <div style="grid-column:1/-1">${fld('a-nom','Nom','text',a.nom,'Famille Martin')}</div>${fld('a-tel','Téléphone','tel',a.tel,'06 00 00 00 00')}
+   <div class="f"><label for="a-fin">Financement</label><select id="a-fin">${FIN.map(f=>`<option value="${f[0]}" ${a.financement===f[0]?'selected':''}>${f[1]}</option>`).join('')}</select></div>
+   ${fld('a-bud','Budget maximum (€)','number',a.budget,'300000')}${fld('a-pc','Pièces minimum','number',a.pieces,'4')}${fld('a-sf','Surface minimum (m²)','number',a.surf,'90')}${fld('a-sec','Secteur souhaité','text',a.secteur,'Saint-Jean + 10 km')}
+   <div style="grid-column:1/-1">${fld('a-rech','Recherche','text',a.recherche,'Maison avec jardin')}</div>
+   <div class="f" style="grid-column:1/-1"><label for="a-notes">Notes</label><textarea id="a-notes" rows="2">${esc(a.notes||'')}</textarea></div>
+   <label style="grid-column:1/-1;display:flex;gap:8px;align-items:center;font-size:13px"><input type="checkbox" id="a-arch" style="width:auto" ${a.archive?'checked':''}> Archivé (n'achète plus)</label>
+   <span class="err" id="aerr" style="grid-column:1/-1"></span>
+   <p class="muted" style="grid-column:1/-1">Le budget sert au rapprochement avec les biens : sans budget, aucun bien n'est proposé.</p>
+   <button type="button" class="btn" id="a-cancel">Annuler</button><button class="btn pri">Enregistrer</button></form>`);
+  document.getElementById('a-cancel').onclick=closeModal;
+  document.getElementById('af').onsubmit=e=>{e.preventDefault();
+    if(!gv('a-nom')){document.getElementById('aerr').textContent='Indiquez le nom de l\'acheteur.';return}
+    Object.assign(a,{nom:gv('a-nom'),tel:gv('a-tel'),financement:gv('a-fin'),budget:gv('a-bud')===''?'':+gv('a-bud'),pieces:gv('a-pc')===''?'':+gv('a-pc'),surf:gv('a-sf')===''?'':+gv('a-sf'),secteur:gv('a-sec'),recherche:gv('a-rech'),notes:gv('a-notes'),archive:document.getElementById('a-arch').checked});
+    if(isNew)acheteurs.push(a);saveA();closeModal();faId=a.id;renderAll();if(cur==='ach'||cur==='home'){go('fa')}else renderView(cur)};
+}
+function renderFA(id){
+  const a=byId(acheteurs,id);if(!a){go('ach');return}
+  const cm=compatA(a),vis=[];
+  biens.forEach(b=>(b.visites||[]).forEach(v=>{if(v.acheteurId===a.id)vis.push({...v,b})}));
+  const hist=(a.suivi||[]).map(s=>({date:s.date,t:s.txt,k:'note'})).concat(vis.map(v=>({date:v.date,t:`Visite · ${adrOf(v.b)} — ${v.retour}${v.note?' ('+v.note+')':''}`,k:'v'}))).sort((x,y)=>y.date.localeCompare(x.date));
+  const futur=rdvs.filter(r=>r.acheteurId===a.id).sort((x,y)=>x.date.localeCompare(y.date));
+  document.getElementById('faV').innerHTML=`<div><button class="btn sm" id="faBack">‹ Acheteurs</button></div>
+   <div><h1 style="font-size:24px">${esc(a.nom)}${a.archive?' <span class="tag t-simple">Archivé</span>':''}</h1><p class="muted">${a.tel?esc(a.tel)+' · ':''}${a.dernierContact?'dernier contact il y a '+pl(days(a.dernierContact),'jour'):'aucun contact enregistré'}</p></div>
+   <div class="row2">${a.tel?`<a class="btn pri" href="tel:${esc(a.tel.replace(/\s/g,''))}">Appeler</a>`:''}<button class="btn" id="faVisit">Planifier une visite</button><button class="btn" id="faEdit">Modifier</button><button class="btn" id="faSim">Simuler un financement</button><button class="btn" id="faMsg">Message</button></div>
+   <div class="grid2"><div class="cell"><span>Budget</span><b>${a.budget?eur(+a.budget):'—'}</b></div><div class="cell"><span>Financement</span><b>${finLab(a.financement)}</b></div><div class="cell"><span>Pièces / surface min.</span><b>${a.pieces||'—'} p · ${a.surf?a.surf+' m²':'—'}</b></div><div class="cell"><span>Secteur</span><b>${esc(a.secteur||'—')}</b></div></div>
+   ${a.recherche||a.notes?`<div class="card pad"><p style="margin:0;white-space:pre-wrap">${esc([a.recherche,a.notes].filter(Boolean).join('\n'))}</p></div>`:''}
+   <p class="lbl">Biens compatibles (${cm.length})</p>
+   <div class="card">${cm.map(x=>`<button class="li" data-bien="${esc(x.b.id)}"><div class="tx"><p class="t">${esc(x.b.type||'Bien')} · ${eur(+x.b.prix)}</p><p class="s">${esc(adrOf(x.b))}${x.m.notes.length?' · '+esc(x.m.notes.join(', ')):''}</p></div><span class="tag ${x.m.cls}">${x.m.lab}</span></button>`).join('')||`<div class="pad"><p class="muted">${a.budget?'Aucun bien compatible pour l\'instant.':'Ajoutez un budget pour voir les biens compatibles.'}</p></div>`}</div>
+   ${futur.length?`<p class="lbl">Visites prévues</p><div class="card">${futur.map(r=>`<div class="li" style="cursor:default"><div class="tx"><p class="t">${fday(r.date)} · ${esc(r.heure||'')}</p><p class="s">${esc(adrOf(byId(biens,r.bienId)))}</p></div></div>`).join('')}</div>`:''}
+   <p class="lbl">Historique</p>
+   <div class="card">${hist.map(h=>`<div class="li" style="cursor:default"><div class="tx"><p class="t">${esc(h.t)}</p><p class="s">${fdate(h.date)}</p></div></div>`).join('')||`<div class="pad"><p class="muted">Aucun échange enregistré.</p></div>`}</div>
+   <form id="faNote" style="display:flex;gap:8px"><input class="in" id="faTxt" placeholder="Ajouter une note (appel, message…)" autocomplete="off"><button class="btn pri">Ajouter</button></form>
+   <div><button class="btn del" id="faDel">Supprimer cet acheteur</button></div>`;
+  document.getElementById('faBack').onclick=()=>go('ach');
+  document.getElementById('faEdit').onclick=()=>achForm(a,false);
+  document.getElementById('faMsg').onclick=()=>msgForm({a,to:'ach'});
+  document.getElementById('faSim').onclick=()=>simForm(a.budget,'Budget de '+a.nom);
+  document.getElementById('faVisit').onclick=()=>rdvForm({acheteurId:a.id});
+  document.querySelectorAll('#faV [data-bien]').forEach(b=>b.onclick=()=>showBien(b.dataset.bien));
+  document.getElementById('faNote').onsubmit=e=>{e.preventDefault();const t=gv('faTxt');if(!t)return;a.suivi=a.suivi||[];a.suivi.push({date:todayS(),txt:t});a.dernierContact=todayS();saveA();renderAll();renderFA(id)};
+  const dl=document.getElementById('faDel');dl.onclick=()=>{if(dl.dataset.c){acheteurs=acheteurs.filter(x=>x.id!==id);rdvs=rdvs.filter(r=>r.acheteurId!==id);saveA();saveR();renderAll();go('ach')}else{dl.dataset.c=1;dl.textContent='Confirmer la suppression'}};
+}
+
+/* ---------- Agenda ---------- */
+const rdvNom=r=>r.acheteurId&&byId(acheteurs,r.acheteurId)?byId(acheteurs,r.acheteurId).nom:(r.nom||'Visiteur');
+function routeBtns(list){
+  const pts=list.map(r=>byId(biens,r.bienId)).filter(Boolean).map(b=>(b.lat!==''&&b.lng!==''&&isFinite(+b.lat)&&isFinite(+b.lng))?(+b.lat).toFixed(6)+','+(+b.lng).toFixed(6):adrOf(b)).filter(Boolean);
+  if(!pts.length)return '';
+  const g='https://www.google.com/maps/dir/?api=1&travelmode=driving&destination='+encodeURIComponent(pts[pts.length-1])+(pts.length>1?'&waypoints='+encodeURIComponent(pts.slice(0,-1).join('|')):'');
+  const a='https://maps.apple.com/?dirflg=d&saddr=Current%20Location&daddr='+pts.map(encodeURIComponent).join('+to:');
+  return `<span style="display:flex;gap:6px"><a class="btn sm" target="_blank" rel="noopener" href="${a}">Itinéraire Plans</a><a class="btn sm" target="_blank" rel="noopener" href="${g}">Google Maps</a></span>`}
+function renderAgenda(){
+  const T=todayS(),past=rdvs.filter(r=>r.date<T).sort((x,y)=>x.date.localeCompare(y.date)),next=rdvs.filter(r=>r.date>=T).sort((x,y)=>(x.date+(x.heure||'')).localeCompare(y.date+(y.heure||'')));
+  const card=(r,isPast)=>`<div class="li" style="cursor:default;align-items:flex-start;flex-wrap:wrap"><div style="min-width:54px;font-weight:600">${esc(r.heure||'—')}</div><div class="tx"><p class="t">${esc(rdvNom(r))}</p><p class="s">${esc(adrOf(byId(biens,r.bienId)))}${r.note?' · '+esc(r.note):''}</p>
+    <div class="row2" style="margin-top:8px">${isPast?`<button class="btn sm pri" data-ret="${esc(r.id)}">Enregistrer le retour</button>`:`<button class="btn sm" data-ics="${esc(r.id)}">Ajouter au calendrier</button>`}<button class="btn sm" data-msg="${esc(r.id)}">Message</button><button class="btn sm del" data-rm="${esc(r.id)}">Supprimer</button></div></div></div>`;
+  const groups={};next.forEach(r=>(groups[r.date]=groups[r.date]||[]).push(r));
+  document.getElementById('agendaV').innerHTML=`<div class="vhead"><h1>Agenda des visites</h1><button class="btn pri" id="rdvAdd">+ Planifier</button></div>
+   ${past.length?`<p class="lbl">À enregistrer (${past.length})</p><div class="card">${past.map(r=>`<p class="muted" style="padding:10px 14px 0">${fday(r.date)}</p>`+card(r,true)).join('')}</div>`:''}
+   ${Object.keys(groups).map(d=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><p class="lbl" style="margin:0">${fday(d)}</p>${routeBtns(groups[d])}</div><div class="card">${groups[d].map(r=>card(r,false)).join('')}</div>`).join('')||(past.length?'':`<div class="card pad"><p class="muted">Aucune visite planifiée. Touchez « Planifier » pour en ajouter une.</p></div>`)}`;
+  document.getElementById('rdvAdd').onclick=()=>rdvForm({});
+}
+document.getElementById('agendaV').addEventListener('click',e=>{
+  const rm=e.target.closest('[data-rm]'),ret=e.target.closest('[data-ret]'),ic=e.target.closest('[data-ics]'),ms=e.target.closest('[data-msg]');
+  if(ms){const r=byId(rdvs,ms.dataset.msg);if(r)msgForm({a:byId(acheteurs,r.acheteurId),b:byId(biens,r.bienId),r,to:'ach'});return}
+  if(rm){if(rm.dataset.c){rdvs=rdvs.filter(r=>r.id!==rm.dataset.rm);saveR();renderAll()}else{rm.dataset.c=1;rm.textContent='Confirmer'}}
+  else if(ret)retourForm(byId(rdvs,ret.dataset.ret));
+  else if(ic)downloadIcs(byId(rdvs,ic.dataset.ics));
+});
+function rdvForm(pre){
+  const bs=biens.filter(b=>b.statut!=='vendu'&&b.statut!=='prospect');
+  if(!bs.length){toast('Ajoutez d\'abord un bien sur la carte.');return}
+  openModal(`<h3 style="font-size:18px">Planifier une visite</h3><form id="rf" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+   <div class="f" style="grid-column:1/-1"><label for="r-bien">Bien</label><select id="r-bien">${bs.map(b=>`<option value="${esc(b.id)}" ${pre.bienId===b.id?'selected':''}>${esc(adrOf(b))}${b.prix?' · '+Math.round(b.prix/1000)+' k€':''}</option>`).join('')}</select></div>
+   <div class="f" style="grid-column:1/-1"><label for="r-ach">Acheteur</label><select id="r-ach"><option value="">— Autre (saisir un nom) —</option>${acheteurs.filter(a=>!a.archive).map(a=>`<option value="${esc(a.id)}" ${pre.acheteurId===a.id?'selected':''}>${esc(a.nom)}</option>`).join('')}</select></div>
+   <div style="grid-column:1/-1">${fld('r-nom','Nom si pas dans la liste','text','','Mme Henry')}</div>
+   ${fld('r-date','Date','date',todayS())}${fld('r-heure','Heure','time','10:00')}
+   <div style="grid-column:1/-1">${fld('r-note','Note','text','','Vient avec un artisan')}</div>
+   <span class="err" id="rerr" style="grid-column:1/-1"></span>
+   <button type="button" class="btn" id="r-cancel">Annuler</button><button class="btn pri">Planifier</button></form>`);
+  document.getElementById('r-cancel').onclick=closeModal;
+  document.getElementById('rf').onsubmit=e=>{e.preventDefault();
+    if(!gv('r-ach')&&!gv('r-nom')){document.getElementById('rerr').textContent='Choisissez un acheteur ou saisissez un nom.';return}
+    if(!gv('r-date')){document.getElementById('rerr').textContent='Indiquez la date.';return}
+    rdvs.push({id:'r'+Date.now(),bienId:gv('r-bien'),acheteurId:gv('r-ach'),nom:gv('r-nom'),date:gv('r-date'),heure:gv('r-heure'),note:gv('r-note')});
+    saveR();closeModal();renderAll();toast('Visite planifiée');if(cur==='fa')renderFA(faId)};
+}
+function retourForm(r){
+  if(!r)return;
+  openModal(`<h3 style="font-size:18px">Retour de visite</h3><p class="muted">${esc(rdvNom(r))} · ${esc(adrOf(byId(biens,r.bienId)))} · ${fdate(r.date)}</p>
+   <form id="rtf" style="display:flex;flex-direction:column;gap:10px"><div class="f"><label for="rt-r">Retour</label><select id="rt-r"><option>Intéressé</option><option>Réserve</option><option>Écarté</option></select></div>${fld('rt-n','Note','text','','Veut revenir samedi')}
+   <button class="btn pri">Enregistrer</button><button type="button" class="btn" id="rt-c">Annuler</button></form>`);
+  document.getElementById('rt-c').onclick=closeModal;
+  document.getElementById('rtf').onsubmit=e=>{e.preventDefault();
+    const b=byId(biens,r.bienId);
+    if(b){b.visites=b.visites||[];b.visites.unshift({date:r.date,nom:rdvNom(r),acheteurId:r.acheteurId||'',retour:gv('rt-r'),note:gv('rt-n')});save()}
+    const a=byId(acheteurs,r.acheteurId);if(a&&(!a.dernierContact||a.dernierContact<r.date)){a.dernierContact=r.date;saveA()}
+    rdvs=rdvs.filter(x=>x.id!==r.id);saveR();closeModal();renderAll();toast('Retour enregistré')};
+}
+function downloadIcs(r){
+  if(!r)return;const b=byId(biens,r.bienId),[y,m,d]=r.date.split('-'),[h,mi]=(r.heure||'09:00').split(':');
+  const st=new Date(+y,+m-1,+d,+h,+mi),en=new Date(st.getTime()+45*60000),f=x=>x.getFullYear()+pad(x.getMonth()+1)+pad(x.getDate())+'T'+pad(x.getHours())+pad(x.getMinutes())+'00';
+  const txt=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Quartier CRM//FR','BEGIN:VEVENT','UID:'+r.id+'@quartier-crm','DTSTAMP:'+f(new Date()),'DTSTART:'+f(st),'DTEND:'+f(en),'SUMMARY:Visite - '+rdvNom(r).replace(/[,;\n]/g,' '),'LOCATION:'+adrOf(b).replace(/[,;\n]/g,' '),'BEGIN:VALARM','TRIGGER:-PT1H','ACTION:DISPLAY','DESCRIPTION:Visite dans 1 heure','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/calendar'}));a.download='visite.ics';a.click();
+}
+
+/* ---------- Ajout d'un bien ---------- */
+document.getElementById('add').onclick=()=>{addMode=!addMode;document.getElementById('add').classList.toggle('on',addMode);document.getElementById('banner').hidden=!addMode;map.getCanvas().style.cursor=addMode?'crosshair':''};
+function bldAt(pt){
+  try{const f=map.queryRenderedFeatures([[pt.x-3,pt.y-3],[pt.x+3,pt.y+3]],{layers:['bat','bat_roof']});
+  if(!f||!f.length)return null;const g=f[0].geometry,ring=g.type==='Polygon'?g.coordinates[0]:g.type==='MultiPolygon'?g.coordinates[0][0]:null;if(!ring)return null;
+  let a=1e9,b=1e9,c=-1e9,d=-1e9;ring.forEach(p=>{a=Math.min(a,p[0]);c=Math.max(c,p[0]);b=Math.min(b,p[1]);d=Math.max(d,p[1])});
+  return {lng:(a+c)/2,lat:(b+d)/2}}catch(_){return null}}
+map.on('click',e=>{if(!addMode){if(dvfOn){const f=map.queryRenderedFeatures([[e.point.x-14,e.point.y-14],[e.point.x+14,e.point.y+14]],{layers:['dvf']});if(f&&f.length){showDvf(f[0],e.lngLat);return}}showSpot(bldAt(e.point)||e.lngLat);return}addMode=false;document.getElementById('add').classList.remove('on');document.getElementById('banner').hidden=true;map.getCanvas().style.cursor='';
+  const sn=bldAt(e.point)||e.lngLat;editForm({id:'b'+Date.now(),lng:sn.lng,lat:sn.lat,statut:'vente',mandat:'Exclusif',signe:todayS(),photos:[],visites:[]},true)});
+let spot=null;
+function showSpot(ll){
+  if(spot)spot.remove();
+  let adr='';
+  const d=document.createElement('div');d.style.cssText='display:flex;flex-direction:column;gap:8px;min-width:200px;font-family:Inter,system-ui,sans-serif;color:#15201c';
+  const ad=document.createElement('div');ad.style.cssText='font-weight:600;font-size:14px;line-height:1.3';ad.textContent='Recherche de l\u2019adresse…';
+  const nt=document.createElement('div');nt.style.cssText='font-size:11.5px;color:#5b6a63;line-height:1.3';nt.hidden=true;
+  const a=document.createElement('a');a.target='_blank';a.rel='noopener';
+  a.href='https://www.google.com/maps/@?api=1&map_action=pano&viewpoint='+ll.lat.toFixed(6)+'%2C'+ll.lng.toFixed(6);
+  a.textContent='Street View ici';a.style.cssText='background:#2f54c9;color:#fff;text-decoration:none;font-weight:600;text-align:center;padding:10px 12px;border-radius:10px';
+  const b=document.createElement('button');b.textContent='Créer un bien ici';b.style.cssText='border:1px solid #dce3df;background:#f5f7f6;color:#15201c;font-weight:600;padding:10px 12px;border-radius:10px;cursor:pointer';
+  b.onclick=()=>{spot.remove();editForm({id:'b'+Date.now(),lng:ll.lng,lat:ll.lat,adresse:adr,statut:'vente',mandat:'Exclusif',signe:todayS(),photos:[],visites:[]},true)};
+  const pr=document.createElement('button');pr.textContent='Repérer comme prospect';pr.style.cssText=b.style.cssText;
+  pr.onclick=()=>{spot.remove();editForm({id:'b'+Date.now(),lng:ll.lng,lat:ll.lat,adresse:adr,statut:'prospect',mandat:'',signe:'',photos:[],visites:[]},true)};
+  const dv=document.createElement('a');dv.href=DVF_URL;dv.target='_blank';dv.rel='noopener';dv.textContent='Ventes réelles ici (DVF)';dv.style.cssText=a.style.cssText.replace('#2f54c9','#e8590c');dv.onclick=()=>dvfCopy(adr);
+  d.append(ad,nt,a,dv,b,pr);
+  spot=new maplibregl.Popup({closeButton:true,offset:6,maxWidth:'260px'}).setLngLat(ll).setDOMContent(d).addTo(map);
+  const mine=spot;
+  fetch('https://data.geopf.fr/geocodage/reverse?index=address&limit=3&lon='+ll.lng.toFixed(6)+'&lat='+ll.lat.toFixed(6))
+    .then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{
+      if(spot!==mine)return;
+      const f=(j.features||[])[0];if(!f||!f.properties)throw 0;
+      const p=f.properties;adr=p.label||p.name||'';if(!adr)throw 0;
+      ad.textContent=adr;
+      const m=Math.round(p.distance||0);
+      nt.hidden=false;nt.textContent=m>40?'Adresse la plus proche (à environ '+m+' m). À vérifier.':'Adresse la plus proche dans la Base Adresse Nationale. À vérifier.';
+      const others=(j.features||[]).slice(1).map(x=>x.properties&&x.properties.label).filter(Boolean);
+      if(others.length){const al=document.createElement('div');al.style.cssText='display:flex;flex-direction:column;gap:5px';
+        const t=document.createElement('div');t.textContent='Ce n\u2019est pas la bonne ? Autres adresses proches :';t.style.cssText='font-size:11.5px;color:#5b6a63';al.append(t);
+        others.forEach(l=>{const o=document.createElement('button');o.textContent=l;o.style.cssText='text-align:left;border:1px solid #dce3df;background:#fff;color:#15201c;font-size:12.5px;padding:7px 9px;border-radius:8px;cursor:pointer';
+          o.onclick=()=>{adr=l;ad.textContent=l;nt.textContent='Adresse choisie par vous.';al.remove()};al.append(o)});
+        d.insertBefore(al,a)}
+    }).catch(()=>{if(spot===mine){ad.textContent='Adresse introuvable ici';nt.hidden=false;nt.textContent='Tu pourras la saisir à la main.'}});
+}
+
+/* ---------- Fiche d'un bien ---------- */
+const sheet=document.getElementById('sheet');
+const DPEC={A:'#1a9850',B:'#4cb748',C:'#b5d334',D:'#f2e52b',E:'#f6b02a',F:'#eb6a28',G:'#d7191c'};
+const GESC={A:'#a6d7f3',B:'#88b3d8',C:'#6f93c2',D:'#5876ad',E:'#465f98',F:'#384984',G:'#2a3570'};
+const scale=(v,c)=>`<div class="dpe">${'ABCDEFG'.split('').map(l=>`<span class="${l===v?'on':''}" style="background:${c[l]}">${l}</span>`).join('')}</div>`;
+function openBien(id){
+  const b=biens.find(x=>x.id===id);if(!b)return;sel=id;
+  Object.entries(markers).forEach(([k,m])=>m.getElement().classList.toggle('sel',k===id));
+  const mob=innerWidth<=700;
+  map.flyTo({center:[b.lng,b.lat],zoom:19,pitch:62,bearing:map.getBearing()+25,duration:2200,essential:true,
+    padding:mob?{bottom:innerHeight*.55,top:0,left:0,right:0}:{right:440,top:0,bottom:0,left:0}});
+  const hon=b.prix&&b.hon?Math.round(honOf(b)):null,ph=b.photos||[],cm=compatB(b),mine=rdvs.filter(r=>r.bienId===id).sort((x,y)=>x.date.localeCompare(y.date));
+  const fin=b.signe?addM(b.signe,+b.duree||3):null;
+  sheet.innerHTML=`<div class="scroll">
+   <div class="gal">${ph.length?`<div class="slides" id="slides">${ph.map(p=>`<figure><img src="${p}" alt="Photo du bien"></figure>`).join('')}</div>${ph.length>1?'<button class="gnav l" data-g="-1" aria-label="Précédente">‹</button><button class="gnav r" data-g="1" aria-label="Suivante">›</button>':''}`:'<div class="nophoto">Pas encore de photo.<br>Ajoutez-en avec « Modifier ».</div>'}
+   <button class="x" id="close" aria-label="Fermer">×</button></div>
+   <div class="sec"><div class="tags"><span class="tag ${ST[b.statut][1]}">${ST[b.statut][0]}</span>${b.mandat?`<span class="tag ${b.mandat==='Exclusif'?'t-excl':'t-simple'}">Mandat ${esc(b.mandat).toLowerCase()}</span>`:''}${b.ref?`<span class="muted">Réf. ${esc(b.ref)}</span>`:''}</div>
+     <h3 class="ttl">${esc(b.type||'Bien')}${b.pieces?' · '+b.pieces+' pièces':''}${b.surf?' · '+b.surf+' m²':''}</h3><p class="muted">${esc(b.adresse||'Adresse à compléter')}</p>
+     <div class="price">${b.prix?`<b>${eur(+b.prix)}</b> <span class="muted">honoraires inclus</span>`:'<b>Prix non renseigné</b>'}</div>
+     <div class="grid3"><div class="cell"><span>Net vendeur</span><b>${hon!==null?eur(b.prix-hon):'—'}</b></div><div class="cell"><span>Honoraires</span><b>${hon!==null?eur(hon):'—'}</b></div><div class="cell"><span>Prix au m²</span><b>${b.prix&&b.surf?eur(Math.round(b.prix/b.surf)):'—'}</b></div></div></div>
+   <div class="sec"><h5>Le bien</h5><div class="grid4">${[['Pièces',b.pieces],['Chambres',b.ch],['Habitable',b.surf&&b.surf+' m²'],['Terrain',b.terrain&&b.terrain+' m²'],['Construction',b.annee],['Chauffage',b.chauffage],['Garage',b.garage],['Taxe foncière',b.tf&&eur(+b.tf)]].map(([l,v])=>`<div class="cell"><span>${l}</span><b>${esc(v||'—')}</b></div>`).join('')}</div>
+     ${b.dpe?`<div><span class="muted">DPE</span>${scale(b.dpe,DPEC)}</div>`:''}${b.ges?`<div><span class="muted">GES</span>${scale(b.ges,GESC)}</div>`:''}</div>
+   ${b.statut==='prospect'?'<div class="sec"><h5>Prospect</h5><p class="muted" style="margin:0">Aucun mandat signé. Quand il le sera : « Modifier », puis statut « À vendre » et type de mandat.</p></div>':''}
+   ${b.statut==='prospect'?'':`<div class="sec"><h5>Mandat</h5><div class="kv"><span>Type</span><b>${esc(b.mandat)}</b><span>Signé le</span><b>${fdate(b.signe)}</b><span>En portefeuille depuis</span><b>${b.signe?pl(days(b.signe),'jour'):'—'}</b><span>${b.mandat==='Exclusif'?'Fin de l\'exclusivité':'Fin du mandat'}</span><b>${fin?fdate(fin):'—'}</b></div></div>`}
+   <div class="sec"><h5>Autour du bien</h5><div id="poiBox" class="poi"></div></div>
+   <div class="sec"><h5>Outils</h5><div class="tools"><button class="btn" id="tSim">Simuler un financement</button><button class="btn" id="tEst">Estimer avec des ventes comparables</button><button class="btn" id="tMsg">Message au vendeur</button><button class="btn" id="tShare">Partager la fiche (sans infos internes)</button><a class="btn" id="tDvf" target="_blank" rel="noopener" href="https://app.dvf.etalab.gouv.fr/">Ventes réelles autour (DVF, adresse copiée)</a></div></div>
+   <div class="sec"><h5>Acheteurs compatibles (${cm.length})</h5>
+     ${cm.map(x=>`<div class="visit" data-ach="${esc(x.a.id)}" style="cursor:pointer"><b>${esc(x.a.nom)}</b><span class="tag ${x.m.cls}">${x.m.lab}</span><p>${eur(+x.a.budget)}${x.m.notes.length?' · '+esc(x.m.notes.join(', ')):''}</p></div>`).join('')||'<p class="muted" style="margin:0">Aucun acheteur compatible pour l\'instant.</p>'}</div>
+   <div class="sec"><h5>Visites (${(b.visites||[]).length})</h5>
+     ${mine.map(r=>`<div class="visit"><b>${fday(r.date)} · ${esc(r.heure||'')}</b><span class="tag t-excl">Prévue</span><p>${esc(rdvNom(r))}</p></div>`).join('')}
+     ${(b.visites||[]).map(v=>`<div class="visit"><b>${esc(v.nom)}</b><span class="muted">${fdate(v.date)}</span><p>${esc(v.retour)}${v.note?' · '+esc(v.note):''}</p></div>`).join('')||(mine.length?'':'<p class="muted" style="margin:0">Aucune visite enregistrée.</p>')}
+     <button class="btn" id="planV">Planifier une visite</button></div>
+   ${b.vendeur||b.tel?`<div class="sec"><h5>Vendeur</h5><div class="kv"><span>${esc(b.vendeur||'')}</span><b style="user-select:all">${esc(b.tel||'')}</b></div></div>`:''}
+   ${b.notes?`<div class="sec"><h5>Notes</h5><p style="margin:0;white-space:pre-wrap">${esc(b.notes)}</p></div>`:''}
+   <div class="sec" style="border:0"><button class="btn del" id="del">Supprimer ce bien</button></div></div>
+   <div class="acts"><a class="btn pri" target="_blank" rel="noopener" href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${b.lat.toFixed(6)}%2C${b.lng.toFixed(6)}">Street View (Google)</a><button class="btn" id="edit">Modifier</button></div>`;
+  sheet.classList.add('open');
+  document.getElementById('close').onclick=closeSheet;
+  document.getElementById('edit').onclick=()=>editForm(b,false);
+  document.getElementById('planV').onclick=()=>rdvForm({bienId:id});
+  document.getElementById('tSim').onclick=()=>simForm(b.prix,adrOf(b));
+  document.getElementById('tEst').onclick=()=>compsForm(b);
+  document.getElementById('tMsg').onclick=()=>msgForm({b,to:'vend'});
+  renderPoi(b);
+  document.getElementById('tShare').onclick=()=>shareBien(b);
+  document.getElementById('tDvf').onclick=()=>dvfCopy(b.adresse);
+  sheet.querySelectorAll('[data-ach]').forEach(r=>r.onclick=()=>{faId=r.dataset.ach;go('fa')});
+  const dl=document.getElementById('del');dl.onclick=()=>{if(dl.dataset.c){biens=biens.filter(x=>x.id!==id);rdvs=rdvs.filter(r=>r.bienId!==id);save();saveR();closeSheet();renderAll()}else{dl.dataset.c=1;dl.textContent='Confirmer la suppression'}};
+  const sl=document.getElementById('slides');sheet.querySelectorAll('.gnav').forEach(g=>g.onclick=()=>sl.scrollBy({left:+g.dataset.g*sl.clientWidth,behavior:'smooth'}));
+}
+function hideSheet(){sel=null;sheet.classList.remove('open');Object.values(markers).forEach(m=>m.getElement().classList.remove('sel'))}
+function closeSheet(){hideSheet();map.easeTo({zoom:16.4,pitch:55,duration:1400,padding:{top:0,bottom:0,left:0,right:0}})}
+
+/* ---------- Formulaire d'un bien ---------- */
+const F=[['type','Type de bien','text','Maison 4 pièces'],['adresse','Adresse','text','12 rue des Lilas'],['ref','Référence mandat','text','M-2027-001'],['prix','Prix FAI (€)','number','249000'],['hon','Honoraires (%)','number','5'],
+ ['pieces','Pièces','number','4'],['ch','Chambres','number','3'],['surf','Surface habitable (m²)','number','98'],['terrain','Terrain (m²)','number','600'],['annee','Année de construction','number','2005'],
+ ['chauffage','Chauffage','text','PAC air-eau'],['garage','Garage','text','Simple'],['tf','Taxe foncière (€/an)','number','1200'],['signe','Mandat signé le','date',''],['duree','Durée du mandat (mois)','number','3'],['vendeur','Vendeur','text','M. et Mme Dupont'],['tel','Téléphone vendeur','tel','06 00 00 00 00']];
+function editForm(b,isNew){
+  sheet.innerHTML=`<form class="scroll" id="ef"><div class="sec"><h3 class="ttl">${isNew?'Nouveau bien':'Modifier le bien'}</h3>
+   <div class="grid3" style="grid-template-columns:1fr 1fr">
+   <div class="f"><label for="f-statut">Statut</label><select id="f-statut">${Object.entries(ST).map(([k,v])=>`<option value="${k}" ${b.statut===k?'selected':''}>${v[0]}</option>`).join('')}</select></div>
+   <div class="f"><label for="f-mandat">Mandat</label><select id="f-mandat">${['Exclusif','Simple','Semi-exclusif'].map(m=>`<option ${b.mandat===m?'selected':''}>${m}</option>`).join('')}<option value="" ${!b.mandat?'selected':''}>Aucun (prospect)</option></select></div>
+   ${F.map(([k,l,t,ph])=>`<div class="f"><label for="f-${k}">${l}</label><input id="f-${k}" type="${t}" ${t==='number'?'step="any" min="0"':''} placeholder="${ph}" value="${esc(b[k]??(k==='duree'?3:''))}"></div>`).join('')}
+   <div class="f"><label for="f-dpe">DPE</label><select id="f-dpe"><option value="">—</option>${'ABCDEFG'.split('').map(l=>`<option ${b.dpe===l?'selected':''}>${l}</option>`).join('')}</select></div>
+   <div class="f"><label for="f-ges">GES</label><select id="f-ges"><option value="">—</option>${'ABCDEFG'.split('').map(l=>`<option ${b.ges===l?'selected':''}>${l}</option>`).join('')}</select></div></div>
+   <div class="f"><label for="f-notes">Notes</label><textarea id="f-notes" rows="3">${esc(b.notes||'')}</textarea></div>
+   <div class="f"><label for="f-ph">Photos (3 max)</label><input type="file" id="f-ph" accept="image/*" multiple></div>
+   <p class="muted">${(b.photos||[]).length} photo(s) enregistrée(s). En ajouter remplace les anciennes.</p>
+   <span class="err" id="ferr"></span></div></form>
+   <div class="acts"><button class="btn" id="cancel">Annuler</button><button class="btn pri" id="ok">Enregistrer</button></div>`;
+  sheet.classList.add('open');
+  document.getElementById('cancel').onclick=()=>isNew?closeSheet():openBien(b.id);
+  document.getElementById('ok').onclick=async()=>{
+    const v=id=>document.getElementById(id).value.trim();
+    if(!v('f-type')){document.getElementById('ferr').textContent='Indiquez au moins le type de bien.';return}
+    F.forEach(([k,,t])=>{const x=v('f-'+k);b[k]=t==='number'?(x===''?'':+x):x});
+    const ns=v('f-statut');if(ns!==b.statut){if(ns==='compromis')b.dCompromis=todayS();if(ns==='vendu')b.dVente=todayS()}b.statut=ns;b.mandat=v('f-mandat');b.dpe=v('f-dpe');b.ges=v('f-ges');b.notes=v('f-notes');
+    const files=[...document.getElementById('f-ph').files].slice(0,3);
+    if(files.length)b.photos=await Promise.all(files.map(shrink));
+    if(isNew)biens.push(b);save();drawMarkers();renderAll();openBien(b.id)};
+}
+function shrink(file){return new Promise(res=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,900/im.width),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.72))};im.src=r.result};r.readAsDataURL(file)})}
+
+
+
+/* ---------- Ventes réelles (DVF, DGFiP / Etalab, Licence Ouverte) ---------- */
+function parseCsv(t){const R=[];let row=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];
+  if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+  else if(c==='"')q=true;else if(c===','){row.push(f);f=''}else if(c==='\n'){row.push(f);R.push(row);row=[];f=''}else if(c!=='\r')f+=c}
+  if(f||row.length){row.push(f);R.push(row)}return R}
+function parseDvf(t){
+  const R=parseCsv(t),H=R[0]||[],ix=n=>H.indexOf(n);
+  const I={id:ix('id_mutation'),d:ix('date_mutation'),nat:ix('nature_mutation'),v:ix('valeur_fonciere'),an:ix('adresse_numero'),as:ix('adresse_suffixe'),av:ix('adresse_nom_voie'),cp:ix('code_postal'),com:ix('nom_commune'),par:ix('id_parcelle'),tl:ix('type_local'),sb:ix('surface_reelle_bati'),np:ix('nombre_pieces_principales'),st:ix('surface_terrain'),lo:ix('longitude'),la:ix('latitude')};
+  if(I.id<0||I.v<0||I.lo<0||I.la<0||I.tl<0)return[];
+  const mut={};
+  for(let k=1;k<R.length;k++){const r=R[k];if(r.length<H.length-3||r[I.nat]!=='Vente')continue;
+    const m=mut[r[I.id]]=mut[r[I.id]]||{rows:[],par:new Set()};m.rows.push(r);m.par.add(r[I.par])}
+  const out=[];
+  for(const id in mut){const m=mut[id],hab=m.rows.filter(r=>r[I.tl]==='Maison'||r[I.tl]==='Appartement');
+    const first=hab.find(r=>r[I.lo]&&r[I.la]);if(!first)continue;
+    const prix=parseFloat(first[I.v]);if(!prix)continue;
+    const surf=hab.reduce((s,r)=>s+(parseFloat(r[I.sb])||0),0);
+    out.push({type:'Feature',geometry:{type:'Point',coordinates:[+first[I.lo],+first[I.la]]},properties:{id,date:first[I.d],yr:+String(first[I.d]).slice(0,4)||0,prix,type:first[I.tl],surf:surf||0,pieces:+first[I.np]||0,
+      adr:[(first[I.an]||'')+(first[I.as]||''),first[I.av],first[I.cp],first[I.com]].filter(Boolean).join(' '),grp:hab.length>1||m.par.size>1}})}
+  return out}
+
+try{const sv=JSON.parse(localStorage.getItem('quartier-crm-dvf')||'null');if(Array.isArray(sv))dvfFC={type:'FeatureCollection',features:sv}}catch(_){}
+map.once('load',()=>{try{map.getSource('dvf').setData(dvfFC)}catch(_){}});
+function dvfShow(on){dvfOn=on;try{map.setLayoutProperty('dvf','visibility',on?'visible':'none')}catch(_){}}
+const DVF_DEPS=['38'];let dvfSite=false,dvfLoading=false;
+async function dvfLoadSite(){
+  if(dvfSite||dvfLoading)return;dvfLoading=true;
+  toast('Chargement des ventes DVF…',4000);
+  const yr=new Date().getFullYear();let ok=0,feats=[];
+  try{
+    for(const dep of DVF_DEPS)for(let y=yr-5;y<=yr;y++){
+      let text=null;
+      try{
+        let r=await fetch('dvf/'+dep+'-'+y+'.csv.gz');
+        if(r.ok){
+          if(typeof DecompressionStream==='undefined'){toast('Ce navigateur ne sait pas lire les fichiers .gz. Mettez iOS à jour.',6000);return}
+          text=await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).text();
+        }else{r=await fetch('dvf/'+dep+'-'+y+'.csv');if(r.ok)text=await r.text()}
+      }catch(_){}
+      if(text===null)continue;
+      ok++;for(const f of parseDvf(text))feats.push(f);
+    }
+  }finally{dvfLoading=false}
+  if(!ok){toast('Aucun fichier DVF trouvé sur votre site (dossier dvf). Voir la procédure, ou utilisez « Importer des ventes DVF ».',7000);return}
+  dvfSite=true;
+  const have=new Set(dvfFC.features.map(f=>f.properties.id+'|'+f.geometry.coordinates.join(',')));
+  for(const f of feats){const k=f.properties.id+'|'+f.geometry.coordinates.join(',');if(!have.has(k)){have.add(k);dvfFC.features.push(f)}}
+  try{map.getSource('dvf').setData(dvfFC)}catch(_){}
+  dvfShow(true);
+  toast(feats.length+' ventes chargées. Zoomez et touchez un point (plus foncé = plus récent).',5000);
+}
+document.getElementById('bdvf').onclick=async()=>{
+  dd_.classList.remove('open');
+  if(dvfOn){dvfShow(false);toast('Ventes masquées');return}
+  if(!dvfSite)await dvfLoadSite();
+  if(dvfSite)return;
+  if(dvfFC.features.length){dvfShow(true);toast(dvfFC.features.length+' ventes affichées')}
+};
+document.getElementById('impdvf').onchange=async e=>{
+  dd_.classList.remove('open');
+  const files=[...e.target.files];if(!files.length)return;
+  let add=[];
+  for(const f of files){try{add=add.concat(parseDvf(await f.text()))}catch(_){}}
+  e.target.value='';
+  if(!add.length){toast('Aucune vente de maison ou appartement trouvée dans ces fichiers. Vérifiez qu\'il s\'agit bien de fichiers DVF « communes ».',6000);return}
+  const key=f=>f.properties.id+'|'+f.geometry.coordinates.join(','),seen=new Set(dvfFC.features.map(key));
+  let n=0;add.forEach(f=>{if(!seen.has(key(f))){seen.add(key(f));dvfFC.features.push(f);n++}});
+  try{map.getSource('dvf').setData(dvfFC)}catch(_){}
+  let kept=true;try{localStorage.setItem('quartier-crm-dvf',JSON.stringify(dvfFC.features))}catch(_){kept=false}
+  dvfShow(true);
+  const c=add[0].geometry.coordinates;if(map.getZoom()<14)map.flyTo({center:c,zoom:16.5,pitch:55,duration:1800});
+  toast(n+' ventes ajoutées ('+dvfFC.features.length+' au total). Touchez un point orange.'+(kept?'':' Mémoire pleine : elles ne seront pas conservées.'),5000)};
+function showDvf(f,ll){
+  const p=f.properties;if(spot)spot.remove();
+  const d=document.createElement('div');d.style.cssText='display:flex;flex-direction:column;gap:6px;min-width:210px;font-family:Inter,system-ui,sans-serif;color:#15201c';
+  const add=(t,css)=>{const e=document.createElement('div');e.textContent=t;e.style.cssText=css||'';d.append(e);return e};
+  add('Vente réelle (DVF)','font-size:11px;font-weight:700;color:#e8590c;text-transform:uppercase;letter-spacing:.04em');
+  add(eur(+p.prix),'font-family:Sora,system-ui,sans-serif;font-size:22px;font-weight:700');
+  add('Vendu le '+fdate(p.date),'font-weight:600;font-size:13px');
+  add(p.adr||'Adresse non renseignée','font-size:13px');
+  const det=[p.type,+p.pieces?p.pieces+' pièces':'',+p.surf?Math.round(p.surf)+' m² bâtis':''].filter(Boolean).join(' · ');
+  add(det,'font-size:13px');
+  if(+p.surf&&!(p.grp===true||p.grp==='true'))add('Soit '+eur(Math.round(p.prix/p.surf))+' / m²','font-size:13px;font-weight:600');
+  add((p.grp===true||p.grp==='true')?'Vente groupée possible (plusieurs lots ou parcelles) : le prix peut couvrir plus que ce bien.':'Le prix peut inclure dépendances ou terrain.','font-size:11.5px;color:#5b6a63;line-height:1.3');
+  const a=document.createElement('a');a.href='https://app.dvf.etalab.gouv.fr/';a.target='_blank';a.rel='noopener';a.textContent='Voir le site officiel DVF';a.style.cssText='background:#2f54c9;color:#fff;text-decoration:none;font-weight:600;text-align:center;padding:9px 12px;border-radius:10px;font-size:13px';d.append(a);
+  add('Source : DGFiP / Etalab, Licence Ouverte','font-size:10.5px;color:#7a8680');
+  spot=new maplibregl.Popup({closeButton:true,offset:8,maxWidth:'270px'}).setLngLat(f.geometry.coordinates).setDOMContent(d).addTo(map);
+}
+
+/* ---------- Lien vers le site officiel DVF (adresse copiée) ---------- */
+const DVF_URL='https://app.dvf.etalab.gouv.fr/';
+function dvfCopy(adr){if(!adr){toast('Adresse inconnue : cherchez-la dans le site DVF.',4000);return}
+  try{navigator.clipboard.writeText(adr).then(()=>toast('Adresse copiée : collez-la dans la recherche du site DVF.',5000),()=>toast('Copie impossible : tapez l\u2019adresse dans le site DVF.',4000))}catch(_){toast('Copie impossible : tapez l\u2019adresse dans le site DVF.',4000)}}
+
+
+/* ---------- Autour du bien (OpenStreetMap via Overpass) ---------- */
+const OVP=['https://overpass.private.coffee/api/interpreter','https://overpass-api.de/api/interpreter','https://ovp.dresel.systems/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
+async function ovpQuery(q,diag){
+  for(const u of OVP){const h=u.split('/')[2];
+    try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),22000);
+      const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(q),signal:ac.signal});clearTimeout(to);
+      if(!r.ok){diag.push(h+' : HTTP '+r.status);continue}
+      const j=await r.json();if(!Array.isArray(j.elements)||(j.remark&&!j.elements.length)){diag.push(h+' : réponse vide ou trop lente');continue}
+      return j}catch(e){diag.push(h+' : '+(e&&e.name==='AbortError'?'trop lent':'blocage ou réseau'))}
+  }
+  return null}
+const nm=t=>t.name||t['name:fr']||'';
+const POI=[
+ ['Éducation','Crèche, maternelle',t=>t.amenity==='kindergarten'||t.amenity==='childcare'],
+ ['Éducation','École',t=>t.amenity==='school'&&!/coll[eè]ge|lyc[eé]e/i.test(nm(t))],
+ ['Éducation','Collège',t=>t.amenity==='school'&&/coll[eè]ge/i.test(nm(t))],
+ ['Éducation','Lycée',t=>t.amenity==='school'&&/lyc[eé]e/i.test(nm(t))],
+ ['Santé','Pharmacie',t=>t.amenity==='pharmacy'],
+ ['Santé','Médecin',t=>t.amenity==='doctors'],
+ ['Santé','Dentiste',t=>t.amenity==='dentist'],
+ ['Santé','Hôpital',t=>t.amenity==='hospital'],
+ ['Commerces','Supermarché',t=>t.shop==='supermarket'],
+ ['Commerces','Supérette',t=>t.shop==='convenience'],
+ ['Commerces','Boulangerie',t=>t.shop==='bakery'],
+ ['Commerces','Boucherie',t=>t.shop==='butcher'],
+ ['Commerces','Coiffeur',t=>t.shop==='hairdresser'],
+ ['Commerces','Banque',t=>t.amenity==='bank'],
+ ['Commerces','La Poste',t=>t.amenity==='post_office'],
+ ['Transports','Gare',t=>t.railway==='station'||t.railway==='halt'],
+ ['Transports','Arrêt de bus',t=>t.highway==='bus_stop'],
+ ['Transports','Sortie d’autoroute',t=>t.highway==='motorway_junction'],
+ ['Transports','Aéroport',t=>t.aeroway==='aerodrome'&&!!t.iata]];
+const PK='quartier-crm-poi';
+const pcLoad=()=>{try{return JSON.parse(localStorage.getItem(PK)||'{}')||{}}catch(_){return{}}};
+const fmtD=d=>d<1000?(Math.round(d/10)*10)+' m':(d/1000).toFixed(d<10000?1:0).replace('.',',')+' km';
+function poiCompute(els,la,lo){
+  const out={},towns=[];
+  els.forEach(e=>{const t=e.tags||{},y=e.lat!=null?e.lat:(e.center&&e.center.lat),x=e.lon!=null?e.lon:(e.center&&e.center.lon);if(y==null||x==null)return;
+    const d=dist([lo,la],[x,y]);
+    if(t.place==='city'||t.place==='town'){towns.push({n:nm(t),d:Math.round(d),p:+t.population||0,c:t.place});return}
+    POI.forEach((q,i)=>{if(q[2](t)){const c=out[i];if(!c||d<c.d)out[i]={n:nm(t),d:Math.round(d)}}})});
+  let big=towns.filter(v=>v.n&&(v.c==='city'||v.p>=20000)).sort((a,b)=>a.d-b.d).slice(0,5);
+  if(!big.length)big=towns.filter(v=>v.n).sort((a,b)=>a.d-b.d).slice(0,3);
+  return {poi:out,towns:big}}
+function poiHtml(c,t){
+  let h='';
+  [...new Set(POI.map(q=>q[0]))].forEach(g=>{
+    const items=POI.map((q,i)=>[q,i]).filter(([q])=>q[0]===g);
+    h+='<h6>'+g+'</h6>';
+    items.forEach(([q,i])=>{const v=c.poi[i];if(v)h+=`<div class="r"><span>${q[1]}${v.n?`<small>${esc(v.n)}</small>`:''}</span><b>${fmtD(v.d)}</b></div>`});
+    const miss=items.filter(([q,i])=>!c.poi[i]).map(([q])=>q[1]);
+    if(miss.length)h+=`<p class="src" style="margin:4px 0 0">Aucun repéré : ${miss.join(', ')}</p>`});
+  if(c.towns.length)h+='<h6>Villes aux alentours</h6>'+c.towns.map(v=>`<div class="r"><span>${esc(v.n)}${v.p?`<small>${Math.round(v.p/1000)} 000 hab. environ</small>`:''}</span><b>${fmtD(v.d)}</b></div>`).join('');
+  h+=`<p class="src">Distances à vol d'oiseau, pas à pied ni en voiture. Données © contributeurs OpenStreetMap (ODbL), parfois incomplètes en zone rurale : un commerce absent peut exister. Mis à jour le ${fdate(new Date(t).toISOString().slice(0,10))}.</p><button class="btn" id="poiRef">Actualiser</button>`;
+  return h}
+async function renderPoi(b,force){
+  const box=document.getElementById('poiBox');if(!box)return;
+  if(b.lat===''||b.lng===''||b.lat==null||b.lng==null||!isFinite(+b.lat)||!isFinite(+b.lng)){box.innerHTML='<p class="muted">Position du bien inconnue.</p>';return}
+  const la=+b.lat,lo=+b.lng,key=la.toFixed(5)+','+lo.toFixed(5),pc=pcLoad(),hit=pc[b.id];
+  const bind=()=>{const r=document.getElementById('poiRef');if(r)r.onclick=()=>renderPoi(b,true)};
+  if(!force&&hit&&hit.k===key&&Date.now()-hit.t<45*864e5){box.innerHTML=poiHtml(hit.c,hit.t);bind();return}
+  box.innerHTML='<p class="muted">Recherche des environs…</p>';
+  const q1=`[out:json][timeout:20];(nwr(around:5000,${la},${lo})[amenity~"^(kindergarten|childcare|school|pharmacy|doctors|dentist|hospital|bank|post_office)$"];nwr(around:5000,${la},${lo})[shop~"^(supermarket|convenience|bakery|butcher|hairdresser)$"];nwr(around:1200,${la},${lo})[highway=bus_stop];);out center tags qt;`;
+  const q2=`[out:json][timeout:20];(nwr(around:25000,${la},${lo})[railway~"^(station|halt)$"];node(around:40000,${la},${lo})[highway=motorway_junction];nwr(around:120000,${la},${lo})[aeroway=aerodrome][iata];node(around:70000,${la},${lo})[place~"^(city|town)$"];);out center tags qt;`;
+  const diag=[];
+  const j1=await ovpQuery(q1,diag),j2=await ovpQuery(q2,diag);
+  if(document.getElementById('poiBox')!==box)return;
+  if(!j1&&!j2){box.innerHTML='<p class="muted">Le service OpenStreetMap est saturé ou injoignable pour le moment. Réessayez dans quelques minutes.</p><p class="src">'+esc(diag.slice(0,4).join(' | '))+'</p><button class="btn" id="poiRef">Réessayer</button>';bind();return}
+  const j={elements:((j1&&j1.elements)||[]).concat((j2&&j2.elements)||[])};
+  const c=poiCompute(j.elements,la,lo),t=Date.now();
+  if(j1&&j2)try{const p=pcLoad();p[b.id]={k:key,t,c};localStorage.setItem(PK,JSON.stringify(p))}catch(_){}
+  box.innerHTML=(!j1||!j2?'<p class="src" style="margin:0 0 6px">Résultat partiel : une partie du service n\u2019a pas répondu. Appuyez sur Actualiser plus tard.</p>':'')+poiHtml(c,t);bind();
+}
+
+
+/* ---------- Mon activité ---------- */
+const diffD=(a,b)=>Math.round((new Date(b)-new Date(a))/864e5);
+function statsHtml(){
+  const pro=biens.filter(b=>b.statut==='prospect').length,man=biens.filter(b=>b.statut!=='prospect'),cmp=biens.filter(b=>b.statut==='compromis').length,vnd=biens.filter(b=>b.statut==='vendu');
+  if(!biens.length)return '';
+  const vis=man.reduce((s,b)=>s+(b.visites||[]).length,0),int=man.reduce((s,b)=>s+(b.visites||[]).filter(v=>v.retour==='Intéressé').length,0);
+  const act=biens.filter(b=>b.statut==='vente'&&b.signe),age=act.length?Math.round(act.reduce((s,b)=>s+days(b.signe),0)/act.length):null;
+  const dv=vnd.filter(b=>b.dVente&&b.signe).map(b=>diffD(b.signe,b.dVente)),dvm=dv.length?Math.round(dv.reduce((a,b)=>a+b,0)/dv.length):null;
+  const rows=[['Prospects',pro,'#7c3aed'],['Mandats (tous)',man.length,'#2f54c9'],['Sous compromis',cmp,'#d98a1c'],['Vendus',vnd.length,'#1f8a5f']],mx=Math.max(1,...rows.map(r=>r[1]));
+  return `<p class="lbl">Mon activité</p><div class="card pad" style="display:flex;flex-direction:column;gap:9px">
+   ${rows.map(r=>`<div><div style="display:flex;justify-content:space-between;font-size:13px"><span>${r[0]}</span><b>${r[1]}</b></div><div style="height:7px;border-radius:5px;background:var(--panel-2);margin-top:3px"><div style="height:7px;border-radius:5px;width:${Math.round(r[1]/mx*100)}%;background:${r[2]}"></div></div></div>`).join('')}
+   <div class="kv" style="margin-top:6px"><span>Visites réalisées</span><b>${vis}</b>
+   <span>Visites par mandat</span><b>${man.length?(vis/man.length).toFixed(1).replace('.',','):'—'}</b>
+   <span>Retours « intéressé »</span><b>${vis?Math.round(int/vis*100)+' %':'—'}</b>
+   <span>Ancienneté moyenne des mandats à vendre</span><b>${age!=null?age+' j':'—'}</b>
+   <span>Délai moyen mandat → vente</span><b>${dvm!=null?dvm+' j':'—'}</b>
+   <span>Mandats devenus vente</span><b>${man.length?Math.round(vnd.length/man.length*100)+' %':'—'}</b></div>
+   <p class="muted" style="font-size:11.5px;margin:0">Calculé avec vos données. Le délai de vente n'existe que pour les biens passés « Vendu » depuis cette mise à jour.</p></div>`}
+
+/* ---------- Messages prêts à envoyer ---------- */
+const SIGK='quartier-crm-sig';
+function msgForm(c){
+  const a=c.a,b=c.b,r=c.r,to=c.to,adr=b?adrOf(b):'',jour=r?new Date(r.date+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})+(r.heure?' à '+r.heure:''):'';
+  const last=b&&(b.visites||[])[0],fin=b&&b.signe&&b.duree?addM(b.signe,+b.duree):'';
+  const desc=b?[b.type,b.pieces?b.pieces+' pièces':'',b.surf?b.surf+' m²':'',b.prix?eur(+b.prix):''].filter(Boolean).join(', '):'';
+  const T=to==='ach'?[
+    ['Confirmer une visite',`Bonjour, je vous confirme notre visite${jour?' le '+jour:''}${adr?' au '+adr:''}. N'hésitez pas à me prévenir en cas d'imprévu.`],
+    ['Après la visite',`Bonjour, merci d'avoir visité${adr?' le bien situé '+adr:' le bien'}. Qu'en avez-vous pensé ? Je reste disponible pour une seconde visite ou pour répondre à vos questions.`],
+    ['Relance de recherche',`Bonjour, je reviens vers vous au sujet de votre recherche${a&&a.recherche?' ('+a.recherche+')':''}. Souhaitez-vous que je vous propose de nouveaux biens ?`],
+    ['Proposer un bien',`Bonjour, un bien pourrait vous intéresser${desc?' : '+desc:''}${adr?', '+adr:''}. Souhaitez-vous le visiter ?`]]
+  :[
+    ['Compte rendu de visite',`Bonjour, une visite a eu lieu pour votre bien${adr?' ('+adr+')':''}${last?'. Retour : '+last.retour.toLowerCase()+(last.note?' ('+last.note+')':''):''}. Je vous tiens informé de la suite.`],
+    ['Point sur la vente',`Bonjour, je fais le point sur la vente de votre bien${adr?' ('+adr+')':''} : ${(b.visites||[]).length} visite${(b.visites||[]).length>1?'s':''} à ce jour. Pouvons-nous en discuter ?`],
+    ['Fin de mandat',`Bonjour, votre mandat${adr?' pour '+adr:''}${fin?' arrive à échéance le '+fdate(fin):' arrive bientôt à échéance'}. Pouvons-nous faire le point ensemble ?`]];
+  const tel=((to==='ach'?(a&&a.tel):(b&&b.tel))||'').replace(/[^\d+]/g,'');
+  let sig='';try{sig=localStorage.getItem(SIGK)||''}catch(_){}
+  openModal(`<h3 style="font-size:18px">Message ${to==='ach'?'à l’acheteur':'au vendeur'}</h3>
+   <div style="display:flex;flex-direction:column;gap:10px;margin-top:8px">
+   <div class="f"><label for="m-t">Modèle</label><select id="m-t">${T.map((t,i)=>`<option value="${i}">${t[0]}</option>`).join('')}</select></div>
+   <div class="f"><label for="m-b">Texte (modifiable)</label><textarea id="m-b" rows="6"></textarea></div>
+   <div class="f"><label for="m-s">Signature (gardée sur cet iPhone)</label><input id="m-s" value="${esc(sig)}" placeholder="Votre prénom, votre agence"></div>
+   <div class="row2"><button class="btn pri" id="m-sms">${tel?'Envoyer par SMS':'SMS (pas de numéro)'}</button><button class="btn" id="m-cp">Copier</button></div>
+   <div class="row2"><button class="btn" id="m-sh">Partager</button><button class="btn" id="m-x">Fermer</button></div></div>`);
+  const ta=document.getElementById('m-b'),sg=document.getElementById('m-s');
+  const fill=()=>{ta.value=T[+document.getElementById('m-t').value][1]};
+  const full=()=>ta.value+(sg.value.trim()?'\n'+sg.value.trim():'');
+  fill();document.getElementById('m-t').onchange=fill;
+  sg.oninput=()=>{try{localStorage.setItem(SIGK,sg.value)}catch(_){}};
+  document.getElementById('m-sms').onclick=()=>{location.href='sms:'+tel+'&body='+encodeURIComponent(full())};
+  document.getElementById('m-cp').onclick=async()=>{try{await navigator.clipboard.writeText(full());toast('Message copié')}catch(_){ta.select();toast('Sélectionnez et copiez le texte')}};
+  document.getElementById('m-sh').onclick=async()=>{try{if(navigator.share)await navigator.share({text:full()});else{await navigator.clipboard.writeText(full());toast('Message copié')}}catch(e){}};
+  document.getElementById('m-x').onclick=closeModal;
+}
+
+/* ---------- Estimation par ventes comparables ---------- */
+function compsForm(b){
+  const cs=(b.comps||[]).concat(Array(6).fill({})).slice(0,6);
+  openModal(`<h3 style="font-size:18px">Estimation par ventes comparables</h3><p class="muted" style="margin:4px 0 8px">Saisissez de 2 à 6 ventes proches et semblables, trouvées sur le site officiel DVF (prix de vente et surface bâtie).</p>
+   <div style="display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,.8fr);gap:6px;align-items:center">${cs.map((c,i)=>`<input id="c-a${i}" placeholder="Adresse (facultatif)" value="${esc(c.adr||'')}"><input id="c-p${i}" type="number" inputmode="numeric" placeholder="Prix €" value="${c.prix||''}"><input id="c-s${i}" type="number" inputmode="numeric" placeholder="m²" value="${c.surf||''}">`).join('')}</div>
+   <div class="sim-r" id="c-res"></div><p class="muted" style="font-size:12px;margin:8px 0 0">Estimation indicative, calculée à partir de ces seules ventes. Ce n'est pas un avis de valeur professionnel : l'état, le terrain et l'emplacement comptent.</p>
+   <div class="row2" style="margin-top:12px"><button class="btn pri" id="c-sv">Enregistrer</button><button class="btn" id="c-x">Fermer</button></div>`);
+  const read=()=>cs.map((_,i)=>({adr:document.getElementById('c-a'+i).value.trim(),prix:+document.getElementById('c-p'+i).value||0,surf:+document.getElementById('c-s'+i).value||0})).filter(c=>c.prix>0&&c.surf>0);
+  const calc=()=>{const L=read(),res=document.getElementById('c-res');
+    if(L.length<2){res.innerHTML='<span class="muted" style="grid-column:1/-1">Ajoutez au moins 2 ventes avec prix et surface.</span>';return}
+    const p=L.map(c=>c.prix/c.surf).sort((x,y)=>x-y),md=p.length%2?p[(p.length-1)/2]:(p[p.length/2-1]+p[p.length/2])/2,S=+b.surf||0;
+    res.innerHTML=`<span>Ventes retenues</span><b>${L.length}</b><span>Prix au m² (médiane)</span><b>${eur(Math.round(md))}</b><span>De … à … au m²</span><b>${eur(Math.round(p[0]))} à ${eur(Math.round(p[p.length-1]))}</b>`+
+      (S?`<span>Estimation pour ${S} m²</span><b class="big">${eur(Math.round(md*S/1000)*1000)}</b><span>Fourchette</span><b>${eur(Math.round(p[0]*S/1000)*1000)} à ${eur(Math.round(p[p.length-1]*S/1000)*1000)}</b>`+(b.prix?`<span>Prix de mise en vente</span><b>${eur(+b.prix)} (${(+b.prix/(md*S)*100-100>=0?'+':'')+Math.round(+b.prix/(md*S)*100-100)} %)</b>`:''):'<span class="muted" style="grid-column:1/-1">Renseignez la surface du bien pour obtenir une estimation en euros.</span>')};
+  document.querySelectorAll('#mbox input').forEach(i=>i.oninput=calc);calc();
+  document.getElementById('c-sv').onclick=()=>{b.comps=read();save();toast('Ventes comparables enregistrées')};
+  document.getElementById('c-x').onclick=closeModal;
+}
+
+/* ---------- Code de verrouillage ---------- */
+const PINK='quartier-crm-pin';
+async function pinHash(p){try{if(window.crypto&&crypto.subtle){const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('quartier|'+p));return [...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,'0')).join('')}}catch(_){}let h=5381;for(const ch of 'quartier|'+p)h=((h<<5)+h+ch.charCodeAt(0))|0;return 'x'+h}
+const pinGet=()=>{try{return localStorage.getItem(PINK)||''}catch(_){return''}};
+let hiddenAt=0;
+function showLock(){
+  if(!pinGet())return;
+  const L=document.getElementById('lock');L.hidden=false;let cur='';
+  const dots=()=>{document.getElementById('lk-d').textContent='●'.repeat(cur.length)+'○'.repeat(4-cur.length)};
+  dots();document.getElementById('lk-m').textContent='';
+  L.onclick=async e=>{const k=e.target.closest('[data-k]');if(!k)return;const v=k.dataset.k;
+    if(v==='x'){cur=cur.slice(0,-1)}else if(v==='f'){document.getElementById('lk-m').textContent='Sans le code, il faut effacer les données du site dans les réglages de Safari. Pensez à faire des sauvegardes.';return}else if(cur.length<4)cur+=v;
+    dots();
+    if(cur.length===4){if(await pinHash(cur)===pinGet()){L.hidden=true;cur=''}else{document.getElementById('lk-m').textContent='Code incorrect';cur='';setTimeout(dots,300)}}};
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Date.now();else if(hiddenAt&&Date.now()-hiddenAt>120000)showLock()});
+document.getElementById('bpin').onclick=()=>{
+  dd_.classList.remove('open');const has=!!pinGet();
+  openModal(`<h3 style="font-size:18px">Code de verrouillage</h3><p class="muted" style="margin:4px 0 10px">Protège l'appli si quelqu'un prend votre téléphone déverrouillé. Ce n'est pas un chiffrement des données.</p>
+   <div style="display:flex;flex-direction:column;gap:10px">${has?'<div class="f"><label for="p-o">Code actuel</label><input id="p-o" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></div>':''}
+   <div class="f"><label for="p-n">${has?'Nouveau code à 4 chiffres (vide pour retirer)':'Choisissez un code à 4 chiffres'}</label><input id="p-n" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></div>
+   <span class="err" id="p-e"></span><p class="muted" style="font-size:12px;margin:0">Si vous l'oubliez, il faudra effacer les données du site dans Safari : sauvegardez régulièrement.</p>
+   <div class="row2"><button class="btn pri" id="p-ok">Enregistrer</button><button class="btn" id="p-x">Annuler</button></div></div>`);
+  document.getElementById('p-x').onclick=closeModal;
+  document.getElementById('p-ok').onclick=async()=>{const e=document.getElementById('p-e'),n=document.getElementById('p-n').value.trim();
+    if(has&&await pinHash(document.getElementById('p-o').value.trim())!==pinGet()){e.textContent='Code actuel incorrect.';return}
+    if(n&&!/^\d{4}$/.test(n)){e.textContent='Le code doit avoir exactement 4 chiffres.';return}
+    try{if(n)localStorage.setItem(PINK,await pinHash(n));else localStorage.removeItem(PINK)}catch(_){e.textContent='Impossible d’enregistrer.';return}
+    closeModal();toast(n?'Code enregistré':'Code retiré')};
+};
+
+/* ---------- Simulation de financement ---------- */
+function simForm(prix,titre){
+  openModal(`<h3 style="font-size:18px">Simulation de financement</h3><p class="muted" style="margin:4px 0 12px">${esc(titre)}. Estimation indicative, hors assurance : ce n'est pas une offre de prêt.</p>
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">${fld('s-prix','Prix du bien (€)','number',prix||'','249000')}${fld('s-nota','Frais de notaire (%)','number',7.5,'7,5')}${fld('s-app','Apport (€)','number','','20000')}${fld('s-taux','Taux du crédit (%)','number','','ex. 3,5')}${fld('s-an','Durée (années)','number',25,'25')}</div>
+   <div class="sim-r" id="s-res"></div><p class="muted" style="font-size:12px;margin:8px 0 0">Frais de notaire : environ 7 à 8 % dans l'ancien, à ajuster. Saisissez le taux proposé par la banque.</p>
+   <button class="btn" id="s-x" style="margin-top:12px;width:100%">Fermer</button>`);
+  const g=id=>parseFloat(document.getElementById(id).value)||0;
+  const calc=()=>{const p=g('s-prix'),nt=p*g('s-nota')/100,emp=Math.max(0,p+nt-g('s-app')),n=Math.max(1,g('s-an'))*12,t=g('s-taux')/100/12;
+    const res=document.getElementById('s-res');
+    if(!p){res.innerHTML='<span class="muted" style="grid-column:1/-1">Indiquez un prix.</span>';return}
+    if(!g('s-taux')){res.innerHTML=`<span>Frais de notaire</span><b>${eur(Math.round(nt))}</b><span>Montant à emprunter</span><b>${eur(Math.round(emp))}</b><span class="muted" style="grid-column:1/-1">Saisissez un taux pour voir la mensualité.</span>`;return}
+    const m=t?emp*t/(1-Math.pow(1+t,-n)):emp/n;
+    res.innerHTML=`<span>Frais de notaire</span><b>${eur(Math.round(nt))}</b><span>Montant à emprunter</span><b>${eur(Math.round(emp))}</b><span>Mensualité (hors assurance)</span><b class="big">${eur(Math.round(m))}</b><span>Coût des intérêts</span><b>${eur(Math.round(m*n-emp))}</b>`};
+  document.querySelectorAll('#mbox input').forEach(i=>i.oninput=calc);calc();
+  document.getElementById('s-x').onclick=closeModal;
+}
+
+/* ---------- Partage d'une fiche (sans infos internes) ---------- */
+async function shareBien(b){
+  const title=(b.type||'Bien')+(b.ville?' - '+b.ville:'');
+  const text=[(b.type||'Bien')+(b.pieces?' · '+b.pieces+' pièces':'')+(b.surf?' · '+b.surf+' m²':''),b.adresse,b.prix?'Prix : '+eur(+b.prix)+' (honoraires inclus)':'',b.terrain?'Terrain : '+b.terrain+' m²':'',b.dpe?'DPE : '+b.dpe:'',b.ges?'GES : '+b.ges:''].filter(Boolean).join('\n');
+  const files=[];
+  try{(b.photos||[]).forEach((p,i)=>{const bin=atob(p.split(',')[1]),u=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u[k]=bin.charCodeAt(k);files.push(new File([u],'photo'+(i+1)+'.jpg',{type:'image/jpeg'}))})}catch(_){}
+  const copy=async()=>{try{await navigator.clipboard.writeText(text);toast('Texte copié')}catch(_){toast('Partage impossible')}};
+  try{
+    if(files.length&&navigator.canShare&&navigator.canShare({files}))await navigator.share({title,text,files});
+    else if(navigator.share)await navigator.share({title,text});
+    else await copy();
+  }catch(e){if(e&&e.name!=='AbortError')await copy()}
+}
+
+/* ---------- Ma position ---------- */
+let me=null;
+const dist=(a,b)=>{const R=6371e3,r=x=>x*Math.PI/180,dl=r(b[1]-a[1]),dn=r(b[0]-a[0]),h=Math.sin(dl/2)**2+Math.cos(r(a[1]))*Math.cos(r(b[1]))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
+document.getElementById('loc').onclick=()=>{
+  if(!navigator.geolocation){toast('Position indisponible sur cet appareil');return}
+  toast('Recherche de votre position…');
+  navigator.geolocation.getCurrentPosition(p=>{
+    const ll=[p.coords.longitude,p.coords.latitude];
+    if(me)me.remove();
+    const e=document.createElement('div');e.style.cssText='width:16px;height:16px;border-radius:50%;background:#2f54c9;border:3px solid #fff;box-shadow:0 0 0 6px rgba(47,84,201,.25)';
+    me=new maplibregl.Marker({element:e}).setLngLat(ll).addTo(map);
+    map.flyTo({center:ll,zoom:18,pitch:55,duration:1800});
+    let best=null;biens.filter(b=>b.statut!=='vendu').forEach(b=>{const d=dist(ll,[b.lng,b.lat]);if(!best||d<best.d)best={b,d}});
+    toast(best?`Bien le plus proche : ${adrOf(best.b)}, à ${best.d<1000?Math.round(best.d)+' m':(best.d/1000).toFixed(1)+' km'}`:'Vous êtes ici');
+  },err=>toast(err.code===1?'Autorisez la position : Réglages > Confidentialité > Service de localisation > Safari':'Position introuvable'),{enableHighAccuracy:true,timeout:12000});
+};
+
+/* ---------- Recherche d'adresse (Géoplateforme) ---------- */
+const q=document.getElementById('q'),sg=document.getElementById('sugg');let qt;
+q.addEventListener('input',()=>{clearTimeout(qt);const t=q.value.trim();if(t.length<3){sg.hidden=true;return}
+  qt=setTimeout(async()=>{try{const r=await fetch('https://data.geopf.fr/geocodage/search?limit=5&q='+encodeURIComponent(t));const j=await r.json();
+    sg.innerHTML=(j.features||[]).map((f,i)=>`<button data-i="${i}">${esc(f.properties.label)}</button>`).join('')||'<button disabled>Aucun résultat</button>';sg.hidden=false;
+    sg.querySelectorAll('[data-i]').forEach(bt=>bt.onclick=()=>{const c=j.features[+bt.dataset.i].geometry.coordinates;map.flyTo({center:c,zoom:17.5,pitch:55,duration:2500});sg.hidden=true;q.value=bt.textContent})}
+   catch(e){sg.innerHTML='<button disabled>Recherche indisponible : déplacez la carte à la main.</button>';sg.hidden=false}},300)});
+
+/* ---------- Menu, sauvegarde ---------- */
+const dd_=document.getElementById('dd');
+document.getElementById('b3d').onclick=()=>{const v=map.getLayoutProperty('bat','visibility')==='none';['bat','bat_roof'].forEach(i=>map.setLayoutProperty(i,'visibility',v?'visible':'none'));dd_.classList.remove('open')};
+document.getElementById('bcad').onclick=()=>{cadOn=!cadOn;map.setLayoutProperty('cad','visibility',cadOn?'visible':'none');dd_.classList.remove('open');toast(cadOn?'Parcelles affichées (zoomez pour les voir)':'Parcelles masquées')};
+document.getElementById('blab').onclick=()=>{labelsOn=!labelsOn;(map.getStyle().layers||[]).filter(l=>l.id.startsWith('p_')).forEach(l=>map.setLayoutProperty(l.id,'visibility',labelsOn?'visible':'none'));dd_.classList.remove('open')};
+document.getElementById('mn').onclick=e=>{e.stopPropagation();dd_.classList.toggle('open')};
+document.addEventListener('click',e=>{if(!e.target.closest('.menu'))dd_.classList.remove('open')});
+function exportData(){
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({version:2,biens,acheteurs,rdvs})],{type:'application/json'}));a.download='quartier-crm-sauvegarde.json';a.click();
+  try{localStorage.setItem(K.bk,todayS())}catch(e){}toast('Sauvegarde créée');renderAll();
+}
+document.getElementById('exp').onclick=()=>{dd_.classList.remove('open');exportData()};
+document.getElementById('imp').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);
+  if(Array.isArray(d))biens=d;else if(d&&typeof d==='object'){biens=d.biens||[];acheteurs=d.acheteurs||[];rdvs=d.rdvs||[]}
+  save();saveA();saveR();renderAll();toast('Sauvegarde importée')}catch(_){toast('Fichier non reconnu')}});dd_.classList.remove('open')};
+document.getElementById('home').onclick=()=>{if(sel)closeSheet();else if(biens.length){const bb=new maplibregl.LngLatBounds();biens.forEach(b=>bb.extend([b.lng,b.lat]));map.fitBounds(bb,{padding:120,maxZoom:17,pitch:55})}};
+addEventListener('keydown',e=>{if(e.key==='Escape'){if(modal.classList.contains('open'))closeModal();else if(sel)closeSheet()}});
+
+/* ---------- Menu du bas ---------- */
+function renderNav(){
+  const T=todayS(),n=rdvs.filter(r=>r.date<=T).length+homeItems.filter(x=>x.c==='b-d').length;
+  document.getElementById('nav').innerHTML=NAV.map(([v,l,i])=>`<button data-v="${v}" class="${(cur==='fa'?'ach':cur)===v?'on':''}">${ico(i)}<span>${l}</span>${v==='home'&&n?`<span class="bd">${n}</span>`:''}</button>`).join('');
+}
+document.getElementById('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b){go(b.dataset.v);renderNav()}});
+map.on('load',()=>{drawMarkers();if(biens.length&&cur==='map')document.getElementById('home').click()});
+homeItems=todoItems();renderNav();go('home');renderNav();showLock();
+</script>
+</body>
+</html>
